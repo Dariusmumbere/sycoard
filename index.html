@@ -100,7 +100,11 @@ input{font:inherit}
 #s-welcome .orbit{width:var(--D)}
 #s-welcome .bgboard{padding:0}
 #s-welcome .bgb-tilt{--W:calc(var(--D) * .62);--rz:-45deg}
-#s-welcome .play{margin-top:clamp(18px,6vh,80px)}
+#s-welcome .play{margin-top:clamp(18px,6vh,80px);font-size:clamp(13px,3.4vw,17px);padding:13px 38px;letter-spacing:.07em;
+  background:linear-gradient(135deg,#9b90c8 0%,#6b58b0 50%,#463589 100%);border-color:rgba(255,255,255,.45);color:#efeaff;
+  box-shadow:0 6px 16px rgba(30,20,80,.55),inset 0 1px 0 rgba(255,255,255,.28);animation:rise .9s 1.25s both,glowSoft 3.2s 2.2s ease-in-out infinite}
+#s-welcome .play:hover{filter:brightness(1.1)}
+@keyframes glowSoft{50%{box-shadow:0 0 0 5px rgba(154,134,230,.08),0 8px 22px rgba(90,60,190,.4),inset 0 1px 0 rgba(255,255,255,.28)}}
 .bgb-tilt svg{display:block;width:100%;height:auto}
 @keyframes bgDrift{from{transform:rotateX(calc(var(--rx) - 3deg)) rotateZ(calc(var(--rz) - 5deg)) translateY(-1%)}to{transform:rotateX(calc(var(--rx) + 3deg)) rotateZ(calc(var(--rz) + 6deg)) translateY(1%)}}
 .bg-veil{position:absolute;inset:0;pointer-events:none;background:radial-gradient(46% 34% at 50% 58%,rgba(6,7,12,.7),rgba(6,7,12,.3) 62%,transparent 100%),linear-gradient(180deg,rgba(6,7,12,.55),transparent 22%,transparent 80%,rgba(6,7,12,.7))}
