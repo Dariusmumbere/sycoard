@@ -460,11 +460,53 @@ body.olive .ol-dock{display:flex}
 .rx{position:absolute;bottom:90px;display:flex;flex-direction:column;align-items:center;font-size:clamp(46px,10vw,84px);line-height:1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5));animation:rxUp 2.8s cubic-bezier(.2,.7,.3,1) forwards}
 .rx small{font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px;background:rgba(8,8,14,.85);border:1px solid var(--c,#fff);margin-top:6px;letter-spacing:.05em;font-family:'Montserrat',sans-serif}
 @keyframes rxUp{0%{transform:translateY(0) scale(.3);opacity:0}12%{transform:translateY(-30px) scale(1.25);opacity:1}30%{transform:translateY(-120px) translateX(var(--sw,20px)) scale(1)}100%{transform:translateY(-62vh) translateX(calc(var(--sw,20px) * -1)) scale(1.1);opacity:0}}
+
+/* ---------- SETTINGS / ABOUT / ONLINE SETTINGS ---------- */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.topbar .back{margin:0}
+.gearbtn{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;z-index:5;width:46px;height:46px;border-radius:50%;font-size:22px;display:grid;place-items:center;
+  background:rgba(10,10,18,.7);border:1px solid rgba(255,255,255,.45);box-shadow:0 6px 16px rgba(0,0,0,.5);transition:.18s}
+.gearbtn:hover{background:rgba(120,100,200,.4);transform:rotate(30deg)}
+.mcard{margin-top:18px;padding:6px 0;overflow:hidden}
+.srow{position:relative}
+.srow+.srow::before{content:"";position:absolute;left:22px;right:22px;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent)}
+.srow-h{display:flex;align-items:center;gap:12px;width:100%;padding:20px 26px;text-align:left;font-weight:800;font-size:clamp(16px,4.4vw,21px);text-transform:uppercase;letter-spacing:.01em;color:#fff}
+.srow-h:hover{background:rgba(255,255,255,.06)}
+.srow-h>span:first-child{flex:1;min-width:0}
+.chv{width:22px;height:22px;flex:none;margin-left:auto;transition:transform .28s;color:#fff;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.srow.open .chv:not(.r){transform:rotate(180deg)}
+.srow-b{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}
+.srow.open .srow-b{grid-template-rows:1fr}
+.srow-b>div{overflow:hidden}
+.srow-in{padding:2px 26px 20px;font-size:14px;line-height:1.55;color:#e6e3f7;text-transform:none;font-weight:500}
+.srow-in p{margin-bottom:10px}.srow-in p:last-child{margin-bottom:0}
+.pill-w{flex:none!important;background:#fff;color:#14121f;font-size:12.5px;font-weight:700;letter-spacing:.05em;padding:5px 16px;border-radius:99px;box-shadow:0 3px 8px rgba(0,0,0,.45)}
+.sw2{flex:none;margin-left:auto;width:66px;height:34px;border-radius:99px;background:#fff;position:relative;box-shadow:0 3px 8px rgba(0,0,0,.5);transition:background .2s}
+.sw2 i{position:absolute;left:4px;top:4px;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5b4a9a,#0c0820);transition:left .2s}
+.sw2.on{background:linear-gradient(135deg,#ece6ff,#b7a6f5)}.sw2.on i{left:36px}
+.mini{display:flex;align-items:center;gap:12px;width:100%;padding:10px 0;font-weight:700;font-size:14px;text-align:left;color:#fff;text-transform:none}
+.mini .sw2{transform:scale(.8);transform-origin:right center}
+.chips{display:flex;gap:9px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:99px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.3);font-weight:700;font-size:13px;color:#fff;transition:.16s}
+.chip i{width:16px;height:16px;border-radius:50%;border:1px solid rgba(255,255,255,.6)}
+.chip.on{border-color:#fff;box-shadow:0 0 14px rgba(154,134,230,.7);background:rgba(120,100,200,.35)}
+.chip small{font-size:10.5px;opacity:.7;font-weight:600}
+.lbh{margin:12px 0 4px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:#c3bfe0}.lbh:first-child{margin-top:2px}
+.lb{display:grid;grid-template-columns:1fr auto 52px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.12);font-size:14px}
+.lb b{font-weight:700}.lb span{color:#cfcbe8;font-size:12.5px}.lb em{font-style:normal;font-weight:800;text-align:right}
+.note{font-size:12px!important;color:#b9b6d4!important;margin-top:10px}
+.fbta{width:100%;min-height:120px;margin:6px 0 14px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.28);color:#fff;font:inherit;font-size:15px;outline:none;resize:vertical}
+.fbta:focus{border-color:#fff;box-shadow:0 0 0 3px rgba(154,134,230,.5)}
+.foot{text-align:center;color:#a9a5c8;font-size:12px;margin-top:22px;letter-spacing:.06em}
+body.nohl-tok .tok.can .halo{display:none}
+body.nohl-coin .cu.can,body.nohl-coin #potg.can,body.nohl-coin .slot.can{animation:none;filter:none}
+body.nohl-coin .slot.can{stroke:none}
 </style>
 </head>
 <body>
 <!-- ONLINE PLAY: paste your Render backend URL here (no trailing slash). You can also open the page with ?api=https://... once. -->
 <script>window.RANKCO_API_URL = 'https://rankco.onrender.com';</script>
+<!-- Music file (same folder as index.html) and the e-mail address that receives feedback from About > Feedback (leave '' until you have one). -->
+<script>window.RANKCO_MUSIC_URL = 'ordinary.mp3'; window.RANKCO_FEEDBACK_EMAIL = '';</script>
 <!-- RANKCO recovery coin (shared by the board trays, player cards, buttons and log) -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
@@ -531,6 +573,7 @@ body.olive .ol-dock{display:flex}
     <div class="orbit" id="orbit" aria-hidden="true"></div>
     <div class="bg-veil" aria-hidden="true"></div>
     <div class="sparks" id="sparks" aria-hidden="true"></div>
+    <button class="gearbtn" id="welSet" aria-label="Settings">⚙</button>
     <div class="welcome-center">
       <h1 class="title-rk" aria-label="RANKCO Game"><span class="t1">RANKCO</span><span class="t2"><i class="d1"></i><i class="d2"></i><em>GAME</em><i class="d3"></i><i class="d4"></i></span></h1>
       <p class="slogan"><b class="c1">Strategy.</b> <b class="c2">Luck.</b> <b class="c3">Decision Making.</b> <b class="c4">Resource and Risk Management.</b></p>
@@ -541,7 +584,7 @@ body.olive .ol-dock{display:flex}
   <!-- SCREEN 2 : GAME MODES -->
   <section id="s-modes" class="screen" aria-label="Select game mode">
     <div class="wrap">
-      <button class="back" id="modesBack">‹ Back</button>
+      <div class="topbar"><button class="back" id="modesBack">‹ Back</button><button class="back" id="modesSet">⚙ Settings</button></div>
       <h2 class="pill-title">Choose Your Game Mode</h2>
       <p class="sub">How would you like to play RANKCO today?</p>
       <div class="modes" id="modeGrid"></div>
@@ -552,6 +595,11 @@ body.olive .ol-dock{display:flex}
   <section id="s-online" class="screen" aria-label="Play online">
     <div class="wrap" id="onlineRoot"></div>
   </section>
+
+  <!-- SETTINGS / ABOUT / ONLINE SETTINGS -->
+  <section id="s-settings" class="screen" aria-label="Settings"><div class="wrap" id="settingsRoot"></div></section>
+  <section id="s-about" class="screen" aria-label="About Sycoard"><div class="wrap" id="aboutRoot"></div></section>
+  <section id="s-osettings" class="screen" aria-label="Online settings"><div class="wrap" id="osettingsRoot"></div></section>
 
   <!-- SCREEN 3 : PLAYER SETUP -->
   <section id="s-setup" class="screen" aria-label="Player setup">
@@ -1141,7 +1189,7 @@ const RankcoAI = (() => {
   /* ===================================================================
      NAVIGATION
      =================================================================== */
-  const ORDER = ['splash', 'welcome', 'modes', 'online', 'setup', 'game', 'results'];
+  const ORDER = ['splash', 'welcome', 'modes', 'online', 'settings', 'about', 'osettings', 'setup', 'game', 'results'];
   function go(name) {
     const idx = ORDER.indexOf(name);
     ORDER.forEach((n, i) => {
@@ -1716,6 +1764,7 @@ const RankcoAI = (() => {
      SCREEN 5 – results
      =================================================================== */
   function showResults() {
+    recordResult(app.session.state);
     const s = app.session.state, rank = E.ranking(s), w = s.players[s.winner];
     $('#resultsRoot').innerHTML = `
       <div style="padding-top:18px"><div class="trophy">🏆</div>
@@ -1792,7 +1841,7 @@ const RankcoAI = (() => {
     if (app.online) return renderLobby();
     const root = $('#onlineRoot');
     root.innerHTML = `
-      <button class="back" id="olBack">‹ Back</button>
+      <div class="topbar"><button class="back" id="olBack">‹ Back</button><button class="back" id="olSet">⚙ Online settings</button></div>
       <h2 class="pill-title">Play Online</h2>
       <p class="sub">Two players · each on their own device</p>
       <div class="on-card glass">
@@ -1811,6 +1860,7 @@ const RankcoAI = (() => {
         <div class="on-err" id="olErr"></div>
       </div>`;
     $('#olBack').onclick = () => { renderModes(); go('modes'); };
+    $('#olSet').onclick = () => openOSettings();
     $('#olName').oninput = (e) => { ol.name = e.target.value; };
     $('#olCode').oninput = (e) => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); ol.code = e.target.value; };
     $('#olCode').onkeydown = (e) => { if (e.key === 'Enter') olJoin(); };
@@ -2272,6 +2322,184 @@ const RankcoAI = (() => {
       case 'unavailable': callEnd('Opponent is offline'); break;
     }
   }
+
+  /* ===================================================================
+     SETTINGS · ABOUT SYCOARD · ONLINE SETTINGS · MUSIC
+     =================================================================== */
+  const PREF_KEY = 'rankco_prefs', STAT_KEY = 'rankco_stats';
+  const THEMES = {
+    midnight: { name: 'Midnight', g: 'linear-gradient(135deg,#d6cafc,#9a86e6 50%,#5d47b6)', v: null },
+    ocean:    { name: 'Ocean',    g: 'linear-gradient(135deg,#bfe1ff,#4f9be0 50%,#245a9c)', v: { a: '#1f4a73', b: '#0e2238', c: '#040a12', btn: 'linear-gradient(135deg,#bfe1ff 0%,#4f9be0 48%,#245a9c 100%)' } },
+    forest:   { name: 'Forest',   g: 'linear-gradient(135deg,#c9f2d4,#4fbf7a 50%,#1f7a45)', v: { a: '#28523b', b: '#11261b', c: '#050c08', btn: 'linear-gradient(135deg,#c9f2d4 0%,#4fbf7a 48%,#1f7a45 100%)' } },
+    ember:    { name: 'Ember',    g: 'linear-gradient(135deg,#ffd9b8,#ec8f4f 50%,#a8501c)', v: { a: '#5a3326', b: '#2a1510', c: '#0c0605', btn: 'linear-gradient(135deg,#ffd9b8 0%,#ec8f4f 48%,#a8501c 100%)' } },
+  };
+  const LANGS = [['en', 'English'], ['sw', 'Kiswahili'], ['lg', 'Luganda'], ['fr', 'Français']];
+  const readJSON = (k) => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
+  const prefs = Object.assign({ music: false, theme: 'midnight', hlTok: true, hlCoin: true, lang: 'en' }, readJSON(PREF_KEY));
+  if (!THEMES[prefs.theme]) prefs.theme = 'midnight';
+  const savePrefs = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {} };
+
+  function applyPrefs() {
+    const r = document.documentElement.style, t = THEMES[prefs.theme].v;
+    ['--bg-a', '--bg-b', '--bg-c', '--btn'].forEach((k) => r.removeProperty(k));
+    if (t) { r.setProperty('--bg-a', t.a); r.setProperty('--bg-b', t.b); r.setProperty('--bg-c', t.c); r.setProperty('--btn', t.btn); }
+    document.body.classList.toggle('nohl-tok', !prefs.hlTok);
+    document.body.classList.toggle('nohl-coin', !prefs.hlCoin);
+  }
+
+  /* ---- background music: plays ordinary.mp3 (looped) while the Music switch is on ---- */
+  const music = { el: null };
+  function musicEl() {
+    if (!music.el) {
+      const a = new Audio(window.RANKCO_MUSIC_URL || 'ordinary.mp3');
+      a.loop = true; a.volume = 0.55; a.preload = 'auto';
+      a.addEventListener('error', () => { if (prefs.music) toast('Music file not found – put ordinary.mp3 next to index.html'); });
+      music.el = a;
+    }
+    return music.el;
+  }
+  function musicSync() {
+    if (prefs.music && !document.hidden) { const p = musicEl().play(); if (p && p.catch) p.catch(() => {}); }   // blocked until the first tap → retried below
+    else if (music.el) music.el.pause();
+  }
+  document.addEventListener('visibilitychange', musicSync);
+  document.addEventListener('pointerdown', () => { if (prefs.music && (!music.el || music.el.paused)) musicSync(); }, true);
+  function setPref(k, v) { prefs[k] = v; savePrefs(); applyPrefs(); if (k === 'music') musicSync(); }
+
+  /* ---- local leader board (stored on this device) ---- */
+  function loadStats() {
+    const j = readJSON(STAT_KEY), st = { ai: {}, online: Object.assign({ w: 0, l: 0 }, j.online), local: Object.assign({ games: 0, wins: {} }, j.local) };
+    Object.keys(DIFF).forEach((d) => { st.ai[d] = Object.assign({ w: 0, l: 0 }, j.ai && j.ai[d]); });
+    return st;
+  }
+  function recordResult(s) {
+    try {
+      const st = loadStats(), w = s.players[s.winner];
+      if (app.online) { if (s.winner === app.online.pid) st.online.w++; else st.online.l++; }
+      else if (app.mode === 'computer') {
+        const ai = s.players.find((p) => p.type === 'ai'), d = st.ai[ai && ai.difficulty];
+        if (d) { if (w.type !== 'ai') d.w++; else d.l++; }
+      } else { st.local.games++; st.local.wins[w.name] = (st.local.wins[w.name] || 0) + 1; }
+      localStorage.setItem(STAT_KEY, JSON.stringify(st));
+    } catch (e) {}
+  }
+  function lbHTML(which) {
+    const st = loadStats();
+    const line = (n, w, l) => `<div class="lb"><b>${esc(n)}</b><span>${w}W · ${l}L</span><em>${w + l ? Math.round(100 * w / (w + l)) + '%' : '–'}</em></div>`;
+    let h = '';
+    if (which !== 'online') {
+      h += '<div class="lbh">You vs computer</div>' + Object.keys(DIFF).map((d) => line(DIFF[d], st.ai[d].w, st.ai[d].l)).join('');
+      const top = Object.entries(st.local.wins).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      h += `<div class="lbh">Pass &amp; play · ${st.local.games} game${st.local.games === 1 ? '' : 's'}</div>` + (top.length ? top.map(([n, c]) => `<div class="lb"><b>${esc(n)}</b><span>${c} win${c === 1 ? '' : 's'}</span><em></em></div>`).join('') : '<p class="note" style="margin-top:2px">No games yet.</p>');
+    }
+    h += '<div class="lbh">Online</div>' + line('Online matches', st.online.w, st.online.l);
+    return h + '<p class="note">Saved on this device only.</p>';
+  }
+
+  /* ---- menu building blocks ---- */
+  const TRI_D = '<svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5h18L12 19.5z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+  const TRI_R = '<svg class="chv r" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3v18l13-9z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+  const openRows = {};
+  const xrow = (sc, k, label, right, body) => `<div class="srow${openRows[sc + k] ? ' open' : ''}" data-sc="${sc}" data-k="${k}"><button class="srow-h" data-t="x"><span>${label}</span>${right || ''}${TRI_D}</button><div class="srow-b"><div><div class="srow-in">${body}</div></div></div></div>`;
+  const grow = (sc, k, label) => `<div class="srow"><button class="srow-h" data-t="g" data-sc="${sc}" data-k="${k}"><span>${label}</span>${TRI_R}</button></div>`;
+  const trow = (k, label) => `<div class="srow"><button class="srow-h" data-t="t" data-k="${k}" role="switch" aria-checked="${!!prefs[k]}"><span>${label}</span><span class="sw2${prefs[k] ? ' on' : ''}"><i></i></span></button></div>`;
+  const mini = (k, label) => `<button class="mini" data-t="t" data-k="${k}" role="switch" aria-checked="${!!prefs[k]}"><span style="flex:1">${label}</span><span class="sw2${prefs[k] ? ' on' : ''}"><i></i></span></button>`;
+
+  const themeBody = () => `<div class="chips">${Object.keys(THEMES).map((k) => `<button class="chip${prefs.theme === k ? ' on' : ''}" data-theme="${k}"><i style="background:${THEMES[k].g}"></i>${THEMES[k].name}</button>`).join('')}</div><p class="note">Changes the background and button colours.</p>`;
+  const langBody = () => `<div class="chips">${LANGS.map(([k, n]) => `<button class="chip${prefs.lang === k ? ' on' : ''}" data-lang="${k}">${n}${k === 'en' ? '' : ' <small>soon</small>'}</button>`).join('')}</div>`;
+  const hlBody = () => mini('hlTok', 'Glow on tokens you can move') + mini('hlCoin', 'Glow on coins you can tap');
+
+  function menuClick(e) {
+    const el = e.target.closest('[data-t],[data-theme],[data-lang]');
+    if (!el) return;
+    if (el.dataset.theme) { setPref('theme', el.dataset.theme); $$('[data-theme]', el.parentNode).forEach((c) => c.classList.toggle('on', c === el)); return; }
+    if (el.dataset.lang) { if (el.dataset.lang === 'en') return; toast('That translation is coming soon'); return; }
+    const t = el.dataset.t;
+    if (t === 'x') { const row = el.closest('.srow'), key = row.dataset.sc + row.dataset.k; openRows[key] = !openRows[key]; row.classList.toggle('open', !!openRows[key]); }
+    else if (t === 't') { const k = el.dataset.k; setPref(k, !prefs[k]); el.setAttribute('aria-checked', !!prefs[k]); $('.sw2', el).classList.toggle('on', !!prefs[k]); }
+    else if (t === 'g') { const f = ACT[el.dataset.sc + ':' + el.dataset.k]; if (f) f(); }
+  }
+  ['#settingsRoot', '#aboutRoot', '#osettingsRoot'].forEach((id) => $(id).addEventListener('click', menuClick));
+
+  /* ---- actions ---- */
+  async function shareApp(url, text) {
+    const link = url || location.href.split('#')[0].split('?')[0];
+    try { if (navigator.share) { await navigator.share({ title: 'RANKCO', text: text || 'Play RANKCO with me – Strategy. Luck. Decision Making.', url: link }); return; } }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(link); toast('Link copied'); } catch (e) { toast(link); }
+  }
+  function feedback() {
+    modal('<h3>Feedback</h3><p>Tell us what you like and what we should improve.</p><textarea id="fbText" class="fbta" maxlength="1000" placeholder="Your message"></textarea>',
+      [{ label: 'Cancel', dark: true }, { label: 'Send', fn: () => {
+        const t = (($('#fbText') || {}).value || '').trim();
+        if (!t) { toast('Write something first'); return; }
+        const to = window.RANKCO_FEEDBACK_EMAIL || '';
+        if (to) { location.href = 'mailto:' + to + '?subject=' + encodeURIComponent('RANKCO feedback') + '&body=' + encodeURIComponent(t); }
+        else { try { navigator.clipboard.writeText(t); } catch (e) {} toast('Feedback e-mail is not set up yet – your text was copied'); }
+      } }]);
+  }
+  const soon = (what) => modal(`<h3>${what}</h3><p>This needs support on the game server and isn’t available yet. It’s on the way!</p>`, [{ label: 'OK' }]);
+  const ACT = {
+    'st:about': () => { renderAbout(); go('about'); },
+    'st:ads': () => modal('<h3>Remove ads</h3><p>This version of RANKCO has no ads, so there is nothing to remove.</p>', [{ label: 'OK' }]),
+    'ab:share': () => shareApp(),
+    'ab:feedback': feedback,
+    'os:tournament': () => soon('Tournament'),
+    'os:room': () => { renderOnline(); go('online'); },
+    'os:updates': () => modal('<h3>What’s new</h3><ul><li>Settings, About and Online settings pages</li><li>Background music (turn it on in Settings)</li><li>Safe zone: a roll of 1 on rounds 3 and 4 no longer moves or freezes a token in its own colour</li><li>Balanced difficulty levels</li><li>Redesigned home screen</li></ul>', [{ label: 'OK' }]),
+    'os:invite': () => { const o = app.online; shareApp(o && o.seat === 0 ? location.href.split('#')[0].split('?')[0] + '?room=' + o.code : null, o && o.seat === 0 ? 'Join my RANKCO match! Room code: ' + o.code : null); },
+    'os:watch': () => soon('Watch'),
+  };
+
+  /* ---- screens ---- */
+  function renderSettings() {
+    const lang = LANGS.find((l) => l[0] === prefs.lang) || LANGS[0];
+    $('#settingsRoot').innerHTML = `
+      <button class="back" id="stBack">‹ Back</button>
+      <h2 class="pill-title">Settings</h2>
+      <div class="mcard glass">
+        ${xrow('st', 'theme', 'Theme', '', themeBody())}
+        ${trow('music', 'Music on/off')}
+        ${xrow('st', 'hl', 'Highlights', '', hlBody())}
+        ${xrow('st', 'lb', 'Leader board', '', lbHTML())}
+        ${xrow('st', 'lang', 'Language', `<span class="pill-w">${lang[1]}</span>`, langBody())}
+        ${grow('st', 'about', 'About game')}
+      </div>
+      <div class="mcard glass">${grow('st', 'ads', 'Remove ads')}</div>`;
+    $('#stBack').onclick = () => { const f = app.setFrom || 'modes'; if (f === 'welcome') go('welcome'); else if (f === 'online') { renderOnline(); go('online'); } else { renderModes(); go('modes'); } };
+  }
+  function renderAbout() {
+    $('#aboutRoot').innerHTML = `
+      <button class="back" id="abBack">‹ Back</button>
+      <h2 class="pill-title">About Sycoard</h2>
+      <div class="mcard glass">
+        ${grow('ab', 'share', 'Share app')}
+        ${grow('ab', 'feedback', 'Feedback')}
+        ${xrow('ab', 'lic', 'Licensing', '', `<p><b>RANKCO</b> is a game by <b>Sycoard Games</b>. Game design, artwork and code © Sycoard Games. All rights reserved.</p><p>Country of origin: Uganda.</p><p>Fonts: Montserrat and Orbitron, used under the SIL Open Font License 1.1.</p>`)}
+        ${xrow('ab', 'priv', 'Privacy', '', `<p><b>Offline modes</b> (computer and same-device play) run entirely on your device – nothing is sent anywhere.</p><p><b>On your device</b> we keep only your settings and your leader-board counts, in this browser’s storage.</p><p><b>Online play</b> sends your name, colour, moves and chat messages to the game server so you can play your opponent. Voice calls travel directly between the two devices, and the game asks for microphone permission only when you start or accept a call.</p><p>RANKCO shows no ads.</p>`)}
+      </div>
+      <div class="foot">RANKCO · © Sycoard Games</div>`;
+    $('#abBack').onclick = () => { renderSettings(); go('settings'); };
+  }
+  function renderOSettings() {
+    $('#osettingsRoot').innerHTML = `
+      <button class="back" id="osBack">‹ Back</button>
+      <h2 class="pill-title">Online Settings</h2>
+      <div class="mcard glass">
+        ${grow('os', 'tournament', 'Tournament')}
+        ${grow('os', 'room', 'Private room')}
+        ${grow('os', 'updates', 'Updates')}
+        ${xrow('os', 'lb', 'Leader board', '', lbHTML('online'))}
+        ${grow('os', 'invite', 'Invite friends')}
+        ${grow('os', 'watch', 'Watch')}
+      </div>`;
+    $('#osBack').onclick = () => { renderOnline(); go('online'); };
+  }
+  function openSettings(from) { app.setFrom = from; renderSettings(); go('settings'); }
+  function openOSettings() { renderOSettings(); go('osettings'); }
+  $('#welSet').onclick = () => openSettings('welcome');
+  $('#modesSet').onclick = () => openSettings('modes');
+  applyPrefs(); if (prefs.music) musicSync();
 
   /* ---- boot ---- */
   buildOrbit(); commsInit();
