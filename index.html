@@ -20,6 +20,19 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:var(--bg-c);color:var(--ink);overflow:hidden}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+/* country flags render as real flags on every device (Windows shows letters otherwise) */
+@font-face{font-family:'Twemoji Country Flags';unicode-range:U+1F1E6-1F1FF,U+1F3F4,U+E0062-E007F,U+E007F,U+200D;src:url('https://cdn.jsdelivr.net/npm/country-flag-emoji-polyfill@0.1/dist/TwemojiCountryFlags.woff2') format('woff2')}
+.namewrap{display:flex;gap:8px;align-items:center;min-width:0}
+.namewrap .name{flex:1;min-width:0}
+.flagbtn{flex:none;width:48px;height:46px;border-radius:14px;background:rgba(255,255,255,.09);border:1px dashed rgba(255,255,255,.4);font-size:24px;line-height:1;display:grid;place-items:center;transition:.18s;font-family:'Twemoji Country Flags','Montserrat',system-ui,sans-serif}
+.flagbtn.has{border-style:solid;border-color:rgba(255,255,255,.55)}
+.flagbtn:not(.has){font-size:12px;font-weight:800;letter-spacing:.04em;color:#cfcbe8}
+.flagbtn:hover{background:rgba(255,255,255,.18)}
+.fp-search{width:100%;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.28);color:#fff;font-weight:600;font-size:16px;outline:none;margin-bottom:10px}
+.fp-list{max-height:46vh;overflow:auto;display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:6px;font-family:'Twemoji Country Flags','Montserrat',system-ui,sans-serif}
+.fp-list button{display:flex;gap:8px;align-items:center;text-align:left;padding:9px 10px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);font-size:13px;font-weight:600;line-height:1.2}
+.fp-list button b{font-size:22px;font-weight:400}
+.fp-list button.on,.fp-list button:hover{background:rgba(154,134,230,.35);border-color:#fff}
 input{font:inherit}
 #app{position:fixed;inset:0;overflow:hidden;overflow:clip;background:radial-gradient(120% 80% at 50% 0%,var(--bg-a) 0%,var(--bg-b) 48%,var(--bg-c) 100%);overflow:hidden}
 
@@ -146,7 +159,14 @@ input{font:inherit}
   transform:scale(0);transition:transform .3s cubic-bezier(.3,1.6,.5,1);box-shadow:0 0 18px var(--a)}
 .mode.selected{border-color:#fff;box-shadow:0 0 0 2px var(--a),0 0 40px color-mix(in srgb,var(--a) 65%,transparent),0 16px 40px rgba(0,0,0,.6);transform:translateY(-4px) scale(1.02)}
 .mode.selected .check{transform:scale(1)}
-@media (max-width:360px){.modes{grid-template-columns:1fr}}
+/* compact icon-only cards: always two per row */
+.modes{gap:clamp(10px,2.6vw,22px)}
+.mode{align-items:center;justify-content:center;text-align:center;min-height:clamp(118px,30vw,196px);padding:12px;border-radius:26px}
+.mode .ico{display:grid;place-items:center;margin:0;padding:6px 0 0;line-height:0;color:color-mix(in srgb,var(--a) 42%,#fff)}
+.mode .ico svg{width:clamp(66px,58%,128px);height:auto;display:block;overflow:visible}
+.mode .check{right:10px;top:16px;width:28px;height:28px;font-size:14px}
+.mode:nth-child(5){--a:#9a86e6;--g:radial-gradient(90% 70% at 50% 0%,rgba(190,185,255,.6),transparent 62%);animation-delay:.33s;grid-column:1/-1;min-height:clamp(104px,24vw,150px)}
+.mode:nth-child(5) .ico svg{width:clamp(60px,26%,110px)}
 
 /* ---------- SCREEN 3 : setup ---------- */
 .mode-chip{display:flex;align-items:center;gap:14px;padding:14px 18px;margin-bottom:16px;border-radius:24px;background:rgba(8,8,14,.7);border:1px solid rgba(255,255,255,.35)}
@@ -307,6 +327,25 @@ input{font:inherit}
 .dock .die i{width:11px;height:11px}
 @media (max-width:480px){.dock .panel{grid-template-areas:"status die" "ctrl ctrl"}}
 .dock .opt{padding:10px 12px;font-size:13px}
+/* dice beside the active player's coin tray (on the board) */
+.dock .panel.nodie{grid-template-columns:minmax(0,1fr);grid-template-areas:"status" "ctrl"}
+.board-wrap>.die.tdie{position:absolute;left:0;top:0;z-index:30;box-sizing:border-box;width:calc(var(--u,5px) * 11);height:calc(var(--u,5px) * 11);padding:calc(var(--u,5px) * 1.5);gap:0;border-radius:calc(var(--u,5px) * 2.6);
+  translate:calc((var(--dx,0) + 9) * var(--u,5px)) calc((var(--dy,0) + 21) * var(--u,5px));transition:translate .5s cubic-bezier(.3,.9,.4,1);
+  box-shadow:0 0 0 calc(var(--u,5px) * .35) var(--dc,#fff),0 calc(var(--u,5px) * .8) calc(var(--u,5px) * 1.6) rgba(0,0,0,.55),inset 0 -4px 6px rgba(80,60,150,.25)}
+.die.tdie i{width:calc(var(--u,5px) * 2.1);height:calc(var(--u,5px) * 2.1)}
+.die.tdie.tap{cursor:pointer}
+/* board highlights (all of them live inside #hlg / on .halo, so the Highlights switch can remove them) */
+#hlg .hl-dest{fill:none;stroke-width:.9;stroke-dasharray:1.6 1.1;transform-box:fill-box;transform-origin:center;animation:hlDest 1.1s ease-in-out infinite alternate}
+#hlg .hl-dot{opacity:.9}
+#hlg .hl-tray{animation:hlTray 1.3s ease-in-out infinite alternate}
+@keyframes hlDest{from{transform:scale(.82);opacity:.55}to{transform:scale(1.12);opacity:1}}
+@keyframes hlTray{from{stroke-opacity:.35}to{stroke-opacity:1}}
+body.nohl #hlg{display:none}
+body.nohl .tok.can .halo{display:none}
+body.nohl .cu.can,body.nohl #potg.can,body.nohl .slot.can{animation:none;filter:none}
+body.nohl .slot.can{stroke:none}
+body.nohl .pl.me{background:rgba(0,0,0,.42);border-color:rgba(255,255,255,.18);box-shadow:none}
+body.nohl .coinhint{display:none}
 /* ---------- RANKCO recovery coin ---------- */
 .rc{width:30px;height:30px;display:block;flex:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.65))}
 .rc.sm{width:28px;height:28px}
@@ -514,9 +553,6 @@ body.olive .ol-dock{display:flex}
 .wm .vs small{display:block;font-weight:500;font-size:11.5px;color:#c3bfe0}
 .wm .btn{padding:9px 18px;font-size:12px}
 .seg.two button{min-width:0}
-body.nohl-tok .tok.can .halo{display:none}
-body.nohl-coin .cu.can,body.nohl-coin #potg.can,body.nohl-coin .slot.can{animation:none;filter:none}
-body.nohl-coin .slot.can{stroke:none}
 </style>
 </head>
 <body>
@@ -590,7 +626,6 @@ body.nohl-coin .slot.can{stroke:none}
     <div class="orbit" id="orbit" aria-hidden="true"></div>
     <div class="bg-veil" aria-hidden="true"></div>
     <div class="sparks" id="sparks" aria-hidden="true"></div>
-    <button class="gearbtn" id="welSet" aria-label="Settings">⚙</button>
     <div class="welcome-center">
       <h1 class="title-rk" aria-label="RANKCO Game"><span class="t1">RANKCO</span><span class="t2"><i class="d1"></i><i class="d2"></i><em>GAME</em><i class="d3"></i><i class="d4"></i></span></h1>
       <p class="slogan"><b class="c1">Strategy.</b> <b class="c2">Luck.</b> <b class="c3">Decision Making.</b> <b class="c4">Resource and Risk Management.</b></p>
@@ -630,7 +665,7 @@ body.nohl-coin .slot.can{stroke:none}
     <div class="g-top">
       <button class="back" id="gBack">‹ Menu</button>
       <div class="g-title">RANKCO</div>
-      <button class="back" id="gRules" style="padding-left:18px">Rules</button>
+      <div style="display:flex;gap:8px"><button class="back" id="gSet" aria-label="Quick settings" style="padding:0 16px;font-size:18px">⚙</button><button class="back" id="gRules" style="padding-left:18px">Rules</button></div>
     </div>
     <div class="g-body">
       <div class="g-main">
@@ -1201,6 +1236,15 @@ const RankcoAI = (() => {
   };
   MODES.online = { icon: '🌐', title: 'Play Online', desc: 'Play a friend on another device – create a room and share the code.', tag: '2 players · Internet' };
   const MODE_KEYS = ['computer', 'two', 'three', 'four', 'online'];
+  // icon-only mode cards (the words were removed to make room for bigger pictures)
+  const personSVG = (x, k) => `<g transform="translate(${x} 40) scale(${k})"><circle cx="0" cy="-12" r="9"/><path d="M-17 22Q-17 1 0 1Q17 1 17 22Z"/></g>`;
+  const MODE_SVG = {
+    computer: `<svg viewBox="0 0 100 80" aria-hidden="true"><g fill="currentColor"><rect x="45" y="2" width="10" height="9" rx="2"/><circle cx="50" cy="4" r="5"/><rect x="22" y="12" width="56" height="44" rx="13"/><rect x="12" y="26" width="8" height="16" rx="3"/><rect x="80" y="26" width="8" height="16" rx="3"/><rect x="30" y="60" width="40" height="18" rx="7"/></g><g fill="#0b0b14"><circle cx="38" cy="32" r="6.5"/><circle cx="62" cy="32" r="6.5"/><rect x="36" y="44" width="28" height="5" rx="2.5"/></g></svg>`,
+    two: `<svg viewBox="0 0 100 80" aria-hidden="true"><g fill="currentColor">${personSVG(30, 1.25)}${personSVG(70, 1.25)}</g></svg>`,
+    three: `<svg viewBox="0 0 100 80" aria-hidden="true"><g fill="currentColor">${personSVG(19, 1.02)}${personSVG(50, 1.02)}${personSVG(81, 1.02)}</g></svg>`,
+    four: `<svg viewBox="0 0 100 80" aria-hidden="true"><g fill="currentColor">${personSVG(14, .8)}${personSVG(38, .8)}${personSVG(62, .8)}${personSVG(86, .8)}</g></svg>`,
+    online: `<svg viewBox="0 0 100 80" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><circle cx="50" cy="40" r="32"/><ellipse cx="50" cy="40" rx="14" ry="32"/><path d="M18 28H82M18 52H82M50 8V72"/></g></svg>`,
+  };
 
   /* app-level state – survives navigation so Back never loses selections */
   const app = { screen: 'splash', online: null, mode: null, setups: {}, session: null, busy: false, loop: 0, opts: [], view: {}, log: [] };
@@ -1235,14 +1279,46 @@ const RankcoAI = (() => {
   }
   $('#playNow').onclick = () => { renderModes(); go('modes'); };
 
+
+  /* ===================================================================
+     COUNTRY FLAGS on player names (optional)
+     =================================================================== */
+  const COUNTRIES = 'AF Afghanistan|AL Albania|DZ Algeria|AD Andorra|AO Angola|AG Antigua & Barbuda|AR Argentina|AM Armenia|AU Australia|AT Austria|AZ Azerbaijan|BS Bahamas|BH Bahrain|BD Bangladesh|BB Barbados|BY Belarus|BE Belgium|BZ Belize|BJ Benin|BT Bhutan|BO Bolivia|BA Bosnia & Herzegovina|BW Botswana|BR Brazil|BN Brunei|BG Bulgaria|BF Burkina Faso|BI Burundi|CV Cabo Verde|KH Cambodia|CM Cameroon|CA Canada|CF Central African Rep.|TD Chad|CL Chile|CN China|CO Colombia|KM Comoros|CG Congo|CD DR Congo|CR Costa Rica|CI Côte d’Ivoire|HR Croatia|CU Cuba|CY Cyprus|CZ Czechia|DK Denmark|DJ Djibouti|DM Dominica|DO Dominican Rep.|EC Ecuador|EG Egypt|SV El Salvador|GQ Equatorial Guinea|ER Eritrea|EE Estonia|SZ Eswatini|ET Ethiopia|FJ Fiji|FI Finland|FR France|GA Gabon|GM Gambia|GE Georgia|DE Germany|GH Ghana|GR Greece|GD Grenada|GT Guatemala|GN Guinea|GW Guinea-Bissau|GY Guyana|HT Haiti|HN Honduras|HK Hong Kong|HU Hungary|IS Iceland|IN India|ID Indonesia|IR Iran|IQ Iraq|IE Ireland|IL Israel|IT Italy|JM Jamaica|JP Japan|JO Jordan|KZ Kazakhstan|KE Kenya|KI Kiribati|XK Kosovo|KW Kuwait|KG Kyrgyzstan|LA Laos|LV Latvia|LB Lebanon|LS Lesotho|LR Liberia|LY Libya|LI Liechtenstein|LT Lithuania|LU Luxembourg|MG Madagascar|MW Malawi|MY Malaysia|MV Maldives|ML Mali|MT Malta|MH Marshall Islands|MR Mauritania|MU Mauritius|MX Mexico|FM Micronesia|MD Moldova|MC Monaco|MN Mongolia|ME Montenegro|MA Morocco|MZ Mozambique|MM Myanmar|NA Namibia|NR Nauru|NP Nepal|NL Netherlands|NZ New Zealand|NI Nicaragua|NE Niger|NG Nigeria|KP North Korea|MK North Macedonia|NO Norway|OM Oman|PK Pakistan|PW Palau|PS Palestine|PA Panama|PG Papua New Guinea|PY Paraguay|PE Peru|PH Philippines|PL Poland|PT Portugal|PR Puerto Rico|QA Qatar|RO Romania|RU Russia|RW Rwanda|KN St Kitts & Nevis|LC St Lucia|VC St Vincent|WS Samoa|SM San Marino|ST São Tomé & Príncipe|SA Saudi Arabia|SN Senegal|RS Serbia|SC Seychelles|SL Sierra Leone|SG Singapore|SK Slovakia|SI Slovenia|SB Solomon Islands|SO Somalia|ZA South Africa|KR South Korea|SS South Sudan|ES Spain|LK Sri Lanka|SD Sudan|SR Suriname|SE Sweden|CH Switzerland|SY Syria|TW Taiwan|TJ Tajikistan|TZ Tanzania|TH Thailand|TL Timor-Leste|TG Togo|TO Tonga|TT Trinidad & Tobago|TN Tunisia|TR Türkiye|TM Turkmenistan|TV Tuvalu|UG Uganda|UA Ukraine|AE United Arab Emirates|GB United Kingdom|US United States|UY Uruguay|UZ Uzbekistan|VU Vanuatu|VA Vatican City|VE Venezuela|VN Vietnam|YE Yemen|ZM Zambia|ZW Zimbabwe'.split('|').map((x) => [x.slice(0, 2), x.slice(3)]);
+  const flagOf = (c) => (typeof c === 'string' && /^[A-Z]{2}$/.test(c)) ? String.fromCodePoint(...[...c].map((ch) => 0x1F1E6 + ch.charCodeAt(0) - 65)) : '';
+  const withFlag = (name, c) => (flagOf(c) ? flagOf(c) + ' ' : '') + name;
+  const flagBtn = (c, attrs) => `<button type="button" class="flagbtn${flagOf(c) ? ' has' : ''}" ${attrs} title="Add a country flag (optional)" aria-label="Country flag (optional)">${flagOf(c) || '+ FLAG'}</button>`;
+  function pickFlag(cur, done) {
+    const m = $('#modal');
+    const list = (q) => COUNTRIES.filter(([c, n]) => !q || n.toLowerCase().includes(q) || c.toLowerCase() === q)
+      .map(([c, n]) => `<button type="button" data-f="${c}" class="${cur === c ? 'on' : ''}"><b>${flagOf(c)}</b><span>${esc(n)}</span></button>`).join('') || '<p style="grid-column:1/-1">No country found.</p>';
+    m.innerHTML = `<div class="sheet glass"><h3>Pick a flag</h3><p style="margin-bottom:10px">Optional – shown next to your name.</p>
+      <input class="fp-search" id="fpQ" placeholder="Search country…" autocomplete="off" aria-label="Search country"><div class="fp-list" id="fpL">${list('')}</div>
+      <div class="acts"><button class="btn dark" data-x="c">Cancel</button><button class="btn dark" data-x="n">No flag</button></div></div>`;
+    m.classList.remove('hidden');
+    const close = () => m.classList.add('hidden');
+    $('#fpQ').oninput = (e) => { $('#fpL').innerHTML = list(e.target.value.trim().toLowerCase()); };
+    m.onclick = (e) => {
+      const f = e.target.closest('[data-f]'), x = e.target.closest('[data-x]');
+      if (f) { close(); m.onclick = null; done(f.dataset.f); }
+      else if (x) { close(); m.onclick = null; if (x.dataset.x === 'n') done(''); }
+      else if (e.target === m) { close(); m.onclick = null; }
+    };
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('.flagbtn'); if (!b) return;
+    const k = b.dataset.fk;
+    if (k === 's') { const st = ensureSetup(app.mode), i = +b.dataset.i; pickFlag(st.flags[i], (c) => { st.flags[i] = c; renderForm(); renderSummary(); persist(); }); }
+    else pickFlag(ol.flag, (c) => { ol.flag = c; $$('.flagbtn[data-fk="ol"]').forEach((x) => { x.textContent = flagOf(c) || '+ FLAG'; x.classList.toggle('has', !!c); }); persist(); });
+  });
+
   /* ===================================================================
      SCREEN 2 – game modes
      =================================================================== */
   function renderModes() {
     $('#modeGrid').innerHTML = MODE_KEYS.map((k) => {
       const m = MODES[k];
-      return `<button class="mode${app.mode === k ? ' selected' : ''}" data-mode="${k}" aria-pressed="${app.mode === k}">
-        <span class="check">✓</span><span class="ico">${m.icon}</span><h3>${m.title}</h3><p>${m.desc}</p><span class="tag">${m.tag}</span></button>`;
+      return `<button class="mode${app.mode === k ? ' selected' : ''}" data-mode="${k}" aria-pressed="${app.mode === k}" aria-label="${m.title}" title="${m.title}">
+        <span class="check">✓</span><span class="ico">${MODE_SVG[k]}</span></button>`;
     }).join('');
     $$('.mode').forEach((b) => b.onclick = () => {
       app.mode = b.dataset.mode;
@@ -1261,9 +1337,10 @@ const RankcoAI = (() => {
       app.setups[mode] = {
         names: prev ? prev.names.slice() : ['Player 1', 'Player 2', 'Player 3', 'Player 4'],
         colors: mode === 'three' || mode === 'four' ? ['blue', 'red', 'green', 'orange'] : ['blue', 'green', 'red', 'orange'],
-        aiCount: 1, difficulty: 'medium', first: 'random',
+        aiCount: 1, difficulty: 'medium', first: 'random', flags: ['', '', '', ''],
       };
     }
+    if (!Array.isArray(app.setups[mode].flags)) app.setups[mode].flags = ['', '', '', ''];
     return app.setups[mode];
   }
   function seatsOf(mode) {
@@ -1271,7 +1348,7 @@ const RankcoAI = (() => {
     const count = mode === 'computer' ? 1 + s.aiCount : MODES[mode].humans;
     return Array.from({ length: count }, (_, i) => {
       const ai = mode === 'computer' && i > 0;
-      return { idx: i, ai, color: s.colors[i], name: ai ? (s.aiCount > 1 ? `Computer ${i}` : 'Computer') : (s.names[i].trim() || `Player ${i + 1}`) };
+      return { idx: i, ai, color: s.colors[i], name: ai ? (s.aiCount > 1 ? `Computer ${i}` : 'Computer') : withFlag(s.names[i].trim() || `Player ${i + 1}`, s.flags[i]) };
     });
   }
 
@@ -1303,7 +1380,7 @@ const RankcoAI = (() => {
     seats.forEach((st) => {
       h += `<div class="seat" style="--c:${HEX[st.color]}"><div class="num">${st.idx + 1}</div>
         ${st.ai ? `<div class="ai-name">🤖 ${esc(st.name)}<small>${DIFF[s.difficulty]} · AI</small></div>`
-                : `<input class="name" data-i="${st.idx}" maxlength="14" value="${esc(s.names[st.idx])}" placeholder="Player ${st.idx + 1}" aria-label="Player ${st.idx + 1} name" autocomplete="off">`}
+                : `<div class="namewrap">${flagBtn(s.flags[st.idx], `data-fk="s" data-i="${st.idx}"`)}<input class="name" data-i="${st.idx}" maxlength="14" value="${esc(s.names[st.idx])}" placeholder="Player ${st.idx + 1}" aria-label="Player ${st.idx + 1} name" autocomplete="off"></div>`}
         <div class="swatches" role="group" aria-label="Colour">${E.COLORS.map((c) => `<button class="sw${st.color === c ? ' on' : ''}" style="--c:${HEX[c]}" data-i="${st.idx}" data-c="${c}" title="${CNAME[c]}" aria-label="${CNAME[c]}"></button>`).join('')}</div></div>`;
     });
     h += '</div>';
@@ -1445,6 +1522,7 @@ const RankcoAI = (() => {
               <g class="cu"><circle r="3.5" cx=".3" cy=".55" fill="rgba(0,0,0,.4)"/><use href="#rcoin" transform="scale(.068)"/></g></g>`;
       });
     });
+    h += '<g id="hlg" pointer-events="none"></g>';
     return h;
   }
 
@@ -1523,7 +1601,7 @@ const RankcoAI = (() => {
     if (app.online) olLeave(true);
     beginSession(cfg, E.createGame(cfg));
   }
-  function beginSession(cfg, state) {
+  function beginSession(cfg, state, resume) {
     app.session = { cfg, state };
     app.log = []; app.busy = false; app.loop++;
     $('#board').innerHTML = boardSVG(app.session.state.players);
@@ -1532,7 +1610,7 @@ const RankcoAI = (() => {
     $('#log').innerHTML = '';
     syncView(); layout(); renderCoins(); renderAll(); renderDie(app.session.state.lastRoll || 0, true);
     go('game');
-    pushLog(`Game on! ${esc(app.session.state.players[app.session.state.turn].name)} goes first.`);
+    if (resume) pushLog('Game resumed.'); else pushLog(`Game on! ${esc(app.session.state.players[app.session.state.turn].name)} goes first.`);
     loop();
   }
 
@@ -1556,8 +1634,9 @@ const RankcoAI = (() => {
 
   function renderAll() {
     const s = app.session.state;
-    renderBanner(); renderPlayers(); renderCoins(); layout(); renderControls();
+    renderBanner(); renderPlayers(); renderCoins(); layout(); renderControls(); placeDie();
     if (s.lastRoll && !app.busy) renderDie(s.lastRoll);
+    persist();
   }
 
   function renderBanner() {
@@ -1600,7 +1679,42 @@ const RankcoAI = (() => {
     return { i: '•', a: o.type, b: '', cls: '' };
   }
 
-  function renderControls() {
+  function renderControls() { renderControls0(); drawHl(); }
+  /* dice: on the board beside the coin tray of the player whose turn it is (the panel under the board only for Beginner games) */
+  function trayDice() {
+    const s = app.session && app.session.state; if (!s) return false;
+    if (app.online) return true;
+    return !(app.mode === 'computer' && s.players.some((p) => p.type === 'ai' && p.difficulty === 'beginner'));
+  }
+  function placeDie() {
+    const s = app.session.state, d = $('#die'), wrap = $('#boardWrap'), panel = $('.dock .panel'), on = trayDice();
+    panel.classList.toggle('nodie', on);
+    if (!on) { if (d.parentNode !== panel) panel.appendChild(d); d.classList.remove('tdie', 'tap'); return; }
+    if (d.parentNode !== wrap) wrap.appendChild(d);
+    d.classList.add('tdie');
+    const pl = s.players[s.phase === 'over' ? s.turn : s.awaiting], [tx, ty] = TRAY[pl.color], left = (pl.color === 'blue' || pl.color === 'orange') ? tx + TRAY_W + 1.5 : tx - 12.5;
+    d.style.setProperty('--dx', left); d.style.setProperty('--dy', ty + (TRAY_H - 11) / 2); d.style.setProperty('--dc', HEX[pl.color]);
+    d.classList.toggle('tap', !!$('.rollbtn'));
+  }
+  $('#die').addEventListener('click', () => { const b = $('.rollbtn'); if (b && !app.busy) b.click(); });
+  /* highlights: whose tray is active + where each movable token would land (all inside #hlg so the switch removes them) */
+  function drawHl() {
+    const g = $('#board #hlg'); if (!g || !app.session) return;
+    const s = app.session.state; let h = '';
+    if (s.phase !== 'over') {
+      const pl = s.players[s.awaiting], [tx, ty] = TRAY[pl.color];
+      h += `<rect class="hl-tray" x="${tx - .6}" y="${ty - .6}" width="${TRAY_W + 1.2}" height="${TRAY_H + 1.2}" rx="5.5" fill="none" stroke="${LIGHT[pl.color]}" stroke-width="1.1"/>`;
+      (app.opts || []).forEach((o) => {
+        if (o.paid || !['move', 'enter'].includes(o.type)) return;
+        const t = pl.tokens[o.token]; let c;
+        if (o.type === 'enter') c = tileCenter(E.tileOf(pl, 0));
+        else { const to = Math.min(t.p + s.roll, E.GOAL); c = to >= E.GOAL ? [50, 50] : tileCenter(E.tileOf(pl, to)); }
+        h += `<circle class="hl-dest" cx="${c[0]}" cy="${c[1]}" r="5" stroke="${LIGHT[pl.color]}"/><circle class="hl-dot" cx="${c[0]}" cy="${c[1]}" r="1.1" fill="${LIGHT[pl.color]}"/>`;
+      });
+    }
+    g.innerHTML = h;
+  }
+  function renderControls0() {
     const s = app.session.state, box = $('#controls'), st = $('#status');
     $$('.tok').forEach((t) => t.classList.remove('can'));
     $$('.cu.can,.slot.can,#potg.can').forEach((e) => e.classList.remove('can'));
@@ -1672,7 +1786,7 @@ const RankcoAI = (() => {
     const rollerAI = action.type === 'roll' && prev.players[prev.awaiting].type === 'ai';
     const res = E.apply(prev, action, rollerAI ? { dice: AI.rollFor(prev.players[prev.awaiting].difficulty) } : undefined);
     if (res.error) { console.warn(res); return; }
-    app.busy = true; app.session.state = res.state; renderControls();
+    app.busy = true; app.session.state = res.state; renderControls(); persist();
     await animate(res.events);
     if (my !== app.loop) return;
     app.busy = false; syncView(); renderAll(); loop();
@@ -1763,10 +1877,14 @@ const RankcoAI = (() => {
     const m = $('#modal');
     m.innerHTML = `<div class="sheet glass">${html}<div class="acts">${acts.map((a, i) => `<button class="btn ${a.dark ? 'dark' : ''}" data-k="${i}">${a.label}</button>`).join('')}</div></div>`;
     m.classList.remove('hidden');
-    $$('[data-k]', m).forEach((b) => b.onclick = () => { m.classList.add('hidden'); const f = acts[+b.dataset.k].fn; if (f) f(); });
+    $$('.acts [data-k]', m).forEach((b) => b.onclick = () => { m.classList.add('hidden'); const f = acts[+b.dataset.k].fn; if (f) f(); });
   }
   $('#gBack').onclick = () => modal('<h3>Leave this game?</h3><p>The current match will be lost. Your player setup is kept so you can start again.</p>',
     [{ label: 'Keep playing', dark: true }, { label: 'Leave game', fn: () => { app.loop++; app.busy = false; renderSetup(); go('setup'); } }]);
+  $('#gSet').onclick = () => {
+    modal(`<h3>Quick settings</h3>${mini('music', 'Music')}${mini('sfx', 'Sound effects')}${mini('hl', 'Highlights')}<div class="lbl" style="margin:14px 0 6px;font-weight:800;letter-spacing:.1em;font-size:12px;opacity:.8">THEME</div>${themeBody()}`, [{ label: 'Done' }]);
+  };
+  $('#modal').addEventListener('click', (e) => { if (e.target.closest('#modal [data-t],#modal [data-theme]')) menuClick(e); });
   $('#gRules').onclick = () => modal(`<h3>RANKCO rules</h3><ul>
     <li><b>Goal:</b> be first to bring <b>both</b> tokens through <b>4 rounds</b> – one on each layer of the board – and into the centre.</li>
     <li><b>Enter:</b> roll a 6 to bring a token in. A coin can bring in your <b>first</b> token only – the second token always needs a 6.</li>
@@ -1830,7 +1948,7 @@ const RankcoAI = (() => {
     return String(u).replace(/\/+$/, '');
   })();
   const API_SET = /^https?:\/\//.test(API_BASE) && !/YOUR-RANKCO/.test(API_BASE);
-  const ol = { name: '', color: 'blue', code: '', state: 'idle', pinging: false, busy: false, watch: false };
+  const ol = { name: '', flag: '', color: 'blue', code: '', state: 'idle', pinging: false, busy: false, watch: false };
   function getCid() {      // anonymous id of this browser: only used so the online leader board can tell players apart
     try {
       let v = localStorage.getItem('rankco_cid');
@@ -1883,7 +2001,7 @@ const RankcoAI = (() => {
         <div class="on-status" id="olStatus"><i></i><span>Connecting…</span></div>
         <div class="row"><label>Your name &amp; colour</label>
           <div class="seat" style="--c:${HEX[ol.color]}"><div class="num">👤</div>
-            <input class="name" id="olName" maxlength="14" value="${esc(ol.name)}" placeholder="Your name" autocomplete="off" aria-label="Your name">
+            <div class="namewrap">${flagBtn(ol.flag, 'data-fk="ol"')}<input class="name" id="olName" maxlength="14" value="${esc(ol.name)}" placeholder="Your name" autocomplete="off" aria-label="Your name"></div>
             <div class="swatches" role="group" aria-label="Colour">${E.COLORS.map((c) => `<button class="sw${ol.color === c ? ' on' : ''}" style="--c:${HEX[c]}" data-c="${c}" title="${CNAME[c]}" aria-label="${CNAME[c]}"></button>`).join('')}</div>
           </div></div>
         <div class="on-split">
@@ -1915,7 +2033,7 @@ const RankcoAI = (() => {
     if (ol.busy) return;
     if (!API_SET) { olErr('Backend URL not set – edit RANKCO_API_URL at the top of index.html'); return; }
     olBusy(true); olErr('');
-    try { openRoom(await olApi('/api/rooms', { name: ol.name, color: ol.color, cid: getCid(), watch: !!ol.watch })); }
+    try { openRoom(await olApi('/api/rooms', { name: withFlag(ol.name, ol.flag), color: ol.color, cid: getCid(), watch: !!ol.watch })); }
     catch (e) { olErr(e.message === 'Failed to fetch' ? 'Cannot reach the game server.' : e.message); olBusy(false); }
   }
   async function olJoin() {
@@ -1924,7 +2042,7 @@ const RankcoAI = (() => {
     if (code.length < 4) { olErr('Enter the room code from your friend.'); return; }
     if (!API_SET) { olErr('Backend URL not set – edit RANKCO_API_URL at the top of index.html'); return; }
     olBusy(true); olErr('');
-    try { openRoom(await olApi('/api/rooms/' + encodeURIComponent(code) + '/join', { name: ol.name, color: ol.color, cid: getCid() })); }
+    try { openRoom(await olApi('/api/rooms/' + encodeURIComponent(code) + '/join', { name: withFlag(ol.name, ol.flag), color: ol.color, cid: getCid() })); }
     catch (e) { olErr(e.message === 'Failed to fetch' ? 'Cannot reach the game server.' : e.message); olBusy(false); }
   }
   function openRoom(j) {
@@ -2240,6 +2358,7 @@ const RankcoAI = (() => {
   /* ---- voice call (WebRTC) ---- */
   let actx = null;
   function beep(freq, dur) {
+    if (typeof prefs !== 'undefined' && !prefs.sfx) return;
     try {
       actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume();
       const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
@@ -2381,7 +2500,8 @@ const RankcoAI = (() => {
   };
   const LANGS = [['en', 'English'], ['sw', 'Kiswahili'], ['lg', 'Luganda'], ['fr', 'Français']];
   const readJSON = (k) => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
-  const prefs = Object.assign({ music: false, theme: 'midnight', hlTok: true, hlCoin: true, lang: 'en' }, readJSON(PREF_KEY));
+  const prefs = Object.assign({ music: false, sfx: true, theme: 'midnight', hl: true, lang: 'en' }, readJSON(PREF_KEY));
+  { const old = readJSON(PREF_KEY); if (old.hl === undefined && (old.hlTok === false && old.hlCoin === false)) prefs.hl = false; delete prefs.hlTok; delete prefs.hlCoin; }
   if (!THEMES[prefs.theme]) prefs.theme = 'midnight';
   const savePrefs = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {} };
 
@@ -2389,8 +2509,7 @@ const RankcoAI = (() => {
     const r = document.documentElement.style, t = THEMES[prefs.theme].v;
     ['--bg-a', '--bg-b', '--bg-c', '--btn'].forEach((k) => r.removeProperty(k));
     if (t) { r.setProperty('--bg-a', t.a); r.setProperty('--bg-b', t.b); r.setProperty('--bg-c', t.c); r.setProperty('--btn', t.btn); }
-    document.body.classList.toggle('nohl-tok', !prefs.hlTok);
-    document.body.classList.toggle('nohl-coin', !prefs.hlCoin);
+    document.body.classList.toggle('nohl', !prefs.hl);
   }
 
   /* ---- background music: plays ordinary.mp3 (looped) while the Music switch is on ---- */
@@ -2453,7 +2572,7 @@ const RankcoAI = (() => {
 
   const themeBody = () => `<div class="chips">${Object.keys(THEMES).map((k) => `<button class="chip${prefs.theme === k ? ' on' : ''}" data-theme="${k}"><i style="background:${THEMES[k].g}"></i>${THEMES[k].name}</button>`).join('')}</div><p class="note">Changes the background and button colours.</p>`;
   const langBody = () => `<div class="chips">${LANGS.map(([k, n]) => `<button class="chip${prefs.lang === k ? ' on' : ''}" data-lang="${k}">${n}${k === 'en' ? '' : ' <small>soon</small>'}</button>`).join('')}</div>`;
-  const hlBody = () => mini('hlTok', 'Glow on tokens you can move') + mini('hlCoin', 'Glow on coins you can tap');
+  const hlBody = () => mini('hl', 'Show highlights on the board') + '<p class="note">Glow on tokens and coins you can use, where a token will land, and whose turn it is. Turn off for a clean board.</p>';
 
   function menuClick(e) {
     const el = e.target.closest('[data-t],[data-theme],[data-lang]');
@@ -2549,7 +2668,6 @@ const RankcoAI = (() => {
   }
   function openSettings(from) { app.setFrom = from; renderSettings(); go('settings'); }
   function openOSettings() { renderOSettings(); go('osettings'); }
-  $('#welSet').onclick = () => openSettings('welcome');
   $('#modesSet').onclick = () => openSettings('modes');
   applyPrefs(); if (prefs.music) musicSync();
 
@@ -2687,7 +2805,7 @@ const RankcoAI = (() => {
         <div class="on-status" id="trStatus"><i></i><span>Connecting…</span></div>
         <div class="row"><label>Your name &amp; colour</label>
           <div class="seat" style="--c:${HEX[ol.color]}"><div class="num">👤</div>
-            <input class="name" id="trName" maxlength="14" value="${esc(ol.name)}" placeholder="Your name" autocomplete="off" aria-label="Your name">
+            <div class="namewrap">${flagBtn(ol.flag, 'data-fk="ol"')}<input class="name" id="trName" maxlength="14" value="${esc(ol.name)}" placeholder="Your name" autocomplete="off" aria-label="Your name"></div>
             <div class="swatches" role="group" aria-label="Colour">${E.COLORS.map((c) => `<button class="sw${ol.color === c ? ' on' : ''}" style="--c:${HEX[c]}" data-c="${c}" title="${CNAME[c]}" aria-label="${CNAME[c]}"></button>`).join('')}</div>
           </div></div>
         <div class="on-split">
@@ -2708,14 +2826,14 @@ const RankcoAI = (() => {
     $('#trCode').onkeydown = (e) => { if (e.key === 'Enter') trJoin(); };
     $$('#tourRoot .sw').forEach((b) => b.onclick = () => { ol.color = b.dataset.c; renderTour(); });
     $$('#trSize button').forEach((b) => b.onclick = () => { tr.size = +b.dataset.n; $$('#trSize button').forEach((x) => x.classList.toggle('on', x === b)); });
-    $('#trCreate').onclick = () => trEnter('/api/tournaments', { name: ol.name, color: ol.color, cid: getCid(), title: tr.title, size: tr.size });
+    $('#trCreate').onclick = () => trEnter('/api/tournaments', { name: withFlag(ol.name, ol.flag), color: ol.color, cid: getCid(), title: tr.title, size: tr.size });
     $('#trJoin').onclick = trJoin;
     olShowStatus(); if (ol.state !== 'ok') olPing();
   }
   function trJoin() {
     const code = (tr.joinCode || '').trim().toUpperCase();
     if (code.length < 4) { const e = $('#trErr'); if (e) e.textContent = 'Enter the tournament code.'; return; }
-    trEnter('/api/tournaments/' + encodeURIComponent(code) + '/join', { name: ol.name, color: ol.color, cid: getCid() });
+    trEnter('/api/tournaments/' + encodeURIComponent(code) + '/join', { name: withFlag(ol.name, ol.flag), color: ol.color, cid: getCid() });
   }
   async function trEnter(path, body) {
     const err = (t) => { const e = $('#trErr'); if (e) e.textContent = t || ''; };
@@ -2781,6 +2899,26 @@ const RankcoAI = (() => {
   /* resume a tournament after a page reload */
   try { const sv = JSON.parse(localStorage.getItem(TR_KEY) || 'null'); if (sv && sv.code && sv.token && API_SET) { tr.code = sv.code; tr.token = sv.token; trConnect(); } } catch (e) {}
 
+  /* ---- keep data across reloads: setups, names/flags, online name and the game in progress ---- */
+  const SAVE_KEY = 'rankco_save'; let booted = false;
+  function persist() {
+    if (!booted) return;
+    try {
+      const o = { v: 1, mode: app.mode, setups: app.setups, ol: { name: ol.name, flag: ol.flag, color: ol.color, watch: !!ol.watch } };
+      if (app.session && !app.online && app.screen === 'game' && app.session.state.phase !== 'over') o.game = { mode: app.mode, cfg: app.session.cfg, state: app.session.state, log: app.log.slice(0, 8) };
+      localStorage.setItem(SAVE_KEY, JSON.stringify(o));
+    } catch (e) {}
+  }
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) {}
+  if (saved && saved.v === 1) {
+    if (saved.setups && typeof saved.setups === 'object') app.setups = saved.setups;
+    if (saved.mode && MODES[saved.mode]) app.mode = saved.mode;
+    if (saved.ol) { ol.name = String(saved.ol.name || '').slice(0, 14); ol.flag = /^[A-Z]{2}$/.test(saved.ol.flag || '') ? saved.ol.flag : ''; if (E.COLORS.includes(saved.ol.color)) ol.color = saved.ol.color; ol.watch = !!saved.ol.watch; }
+  }
+  document.addEventListener('input', persist); document.addEventListener('click', () => setTimeout(persist, 50));
+  window.addEventListener('pagehide', persist); document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
+
   /* ---- boot ---- */
   buildOrbit(); commsInit();
   (function buildSparks() {                                  // drifting gold sparks on page 2
@@ -2801,7 +2939,12 @@ const RankcoAI = (() => {
     let tour = '';
     try { tour = (new URLSearchParams(location.search).get('tour') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5); } catch (e) {}
     if (tour) { tr.joinCode = tour; renderTour(); go('tournament'); }
-    else if (room) { app.mode = 'online'; ol.code = room; renderOnline(); go('online'); } else go('welcome');
+    else if (room) { app.mode = 'online'; ol.code = room; renderOnline(); go('online'); }
+    else if (saved && saved.game && saved.game.state && saved.game.state.phase !== 'over' && MODES[saved.game.mode]) {
+      try { app.mode = saved.game.mode; if (saved.game.log) app.log = saved.game.log; beginSession(saved.game.cfg, saved.game.state, true); }
+      catch (e) { console.warn('resume failed', e); go('welcome'); }
+    } else go('welcome');
+    booted = true; persist();
   }, 3000);
   window.RANKCO = { E, AI, app };   // handy for future online adapters / debugging
 })();
