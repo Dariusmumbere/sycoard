@@ -367,8 +367,9 @@ input{font:inherit}
 .store .smsg{min-height:20px;font-size:13px;margin:6px 0;color:#cfe;font-weight:600}.store .smsg.err{color:#ff9aa0}
 .store .snote{font-size:11.5px;opacity:.7;line-height:1.4}
 .mcard.follow{margin-top:14px;padding:16px 16px 18px;overflow:visible;height:auto}.foltitle{font-size:12px;letter-spacing:.16em;font-weight:800;opacity:.85;margin-bottom:10px}
-.soc{display:flex;gap:10px}.socbtn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border-radius:16px;font-weight:800;font-size:14px;border:1px solid rgba(255,255,255,.3);color:#fff}
-.socbtn svg{width:22px;height:22px}.socbtn.yt{background:linear-gradient(135deg,#d62323,#7d1010)}.socbtn.ig{background:linear-gradient(135deg,#8a3ab9,#e95950 60%,#fccc63)}
+.soc{display:flex;gap:14px;justify-content:center}.socbtn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.35);color:#fff;transition:.15s;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.socbtn:hover{transform:translateY(-2px) scale(1.06)}.socbtn svg{width:21px;height:21px}
+.socbtn.yt{background:linear-gradient(135deg,#d62323,#7d1010)}.socbtn.ig{background:linear-gradient(135deg,#8a3ab9,#e95950 60%,#fccc63)}.socbtn.tt{background:linear-gradient(135deg,#25f4ee33,#111 45%,#fe2c5533),#0b0b0b;box-shadow:-2px -2px 0 #25f4ee55,2px 2px 0 #fe2c5566,0 4px 12px rgba(0,0,0,.4)}
 /* dice beside the active player's coin tray (on the board) */
 .dock .panel.nodie{grid-template-columns:minmax(0,1fr);grid-template-areas:"status" "ctrl"}
 .board-wrap>.die.tdie{position:absolute;left:0;top:0;z-index:30;box-sizing:border-box;width:calc(var(--u,5px) * 11);height:calc(var(--u,5px) * 11);padding:calc(var(--u,5px) * 1.5);gap:0;border-radius:calc(var(--u,5px) * 2.6);
@@ -602,7 +603,7 @@ body.olive .ol-dock{display:flex}
 <script>window.RANKCO_API_URL = 'https://rankco.onrender.com';</script>
 <!-- Music file (same folder as index.html) and the e-mail address that receives feedback from About > Feedback (leave '' until you have one). -->
 <script>window.RANKCO_MUSIC_URL = 'ordinary.mp3'; window.RANKCO_FEEDBACK_EMAIL = '';
-window.RANKCO_YOUTUBE_URL = ''; window.RANKCO_INSTAGRAM_URL = '';   // put your channel / profile links here</script>
+window.RANKCO_YOUTUBE_URL = ''; window.RANKCO_INSTAGRAM_URL = ''; window.RANKCO_TIKTOK_URL = '';   // put your channel / profile links here</script>
 <!-- RANKCO recovery coin (shared by the board trays, player cards, buttons and log) -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
@@ -2690,9 +2691,8 @@ const RankcoAI = (() => {
         ${grow('st', 'sub', 'Subscription' + (W.pro ? ' · PRO' : ''))}
         ${grow('st', 'ads', 'Remove ads')}
       </div>
-      <div class="mcard glass follow"><div class="foltitle">FOLLOW US</div>
-        <div class="soc"><button class="socbtn yt" data-soc="yt" aria-label="Follow us on YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1c.4-1.6.5-3.2.5-4.8s-.1-3.2-.5-4.8zM9.7 15.1V8.9l5.8 3.1z"/></svg>YouTube</button>
-        <button class="socbtn ig" data-soc="ig" aria-label="Follow us on Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M7.5 2.8h9a4.7 4.7 0 0 1 4.7 4.7v9a4.7 4.7 0 0 1-4.7 4.7h-9a4.7 4.7 0 0 1-4.7-4.7v-9a4.7 4.7 0 0 1 4.7-4.7z"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.3" fill="currentColor"/></svg>Instagram</button></div></div>`;
+      <div class="mcard glass follow"><div class="foltitle" style="text-align:center">FOLLOW US</div>
+        <div class="soc"><button class="socbtn yt" data-soc="yt" aria-label="Follow us on YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1c.4-1.6.5-3.2.5-4.8s-.1-3.2-.5-4.8zM9.7 15.1V8.9l5.8 3.1z"/></svg></button><button class="socbtn ig" data-soc="ig" aria-label="Follow us on Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M7.5 2.8h9a4.7 4.7 0 0 1 4.7 4.7v9a4.7 4.7 0 0 1-4.7 4.7h-9a4.7 4.7 0 0 1-4.7-4.7v-9a4.7 4.7 0 0 1 4.7-4.7z"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.3" fill="currentColor"/></svg></button><button class="socbtn tt" data-soc="tt" aria-label="Follow us on TikTok" title="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.6 2h-3.2v13.2a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V9a6.1 6.1 0 1 0 5.2 6V8.6a7.9 7.9 0 0 0 4.4 1.4V6.8a4.8 4.8 0 0 1-4.4-4.8z"/></svg></button></div></div>`;
     $('#settingsRoot').onclick = (e) => { menuClick(e); const b = e.target.closest('[data-soc]'); if (b) openSocial(b.dataset.soc); };
     refreshWallet().then(() => { if (app.screen === 'settings') { const r = $('#settingsRoot [data-k="sub"]'); if (r && W.pro) r.firstElementChild.textContent = 'Subscription · PRO'; } });
     $('#stBack').onclick = () => { const f = app.setFrom || 'modes'; if (f === 'welcome') go('welcome'); else if (f === 'online') { renderOnline(); go('online'); } else { renderModes(); go('modes'); } };
@@ -2963,7 +2963,7 @@ const RankcoAI = (() => {
   /* ===================================================================
      STORE · WALLET · PESAPAL  (prices are charged by the server; this is only the menu)
      =================================================================== */
-  const W = { coins: 0, pro: false, pro_until: 0, daily: false, daily_coins: 5 };
+  const W = { coins: 0, pro: false, pro_until: 0, daily: false, daily_coins: 2 };
   const PACKS = [['starter', 'Starter', 25, '0.99'], ['bronze', 'Bronze', 130, '4.99'], ['silver', 'Silver', 280, '9.99'], ['gold', 'Gold', 600, '19.99'], ['platinum', 'Platinum', 1500, '49.99']];
   const SUBS = [['month', '1 month', 'Billed once – no auto-renewal', '0.99'], ['six', '6 months', 'Save 16% vs monthly', '4.99'], ['year', '1 year', 'Best value – save 16%', '9.99']];
   const PEND_KEY = 'rankco_pay_pending';
@@ -2974,7 +2974,7 @@ const RankcoAI = (() => {
     return W;
   }
   function openSocial(k) {
-    const u = k === 'yt' ? window.RANKCO_YOUTUBE_URL : window.RANKCO_INSTAGRAM_URL;
+    const u = ({ yt: window.RANKCO_YOUTUBE_URL, ig: window.RANKCO_INSTAGRAM_URL, tt: window.RANKCO_TIKTOK_URL })[k];
     if (!u) { toast('Link coming soon'); return; }
     window.open(u, '_blank', 'noopener');
   }
