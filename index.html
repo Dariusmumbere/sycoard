@@ -364,6 +364,7 @@ input{font:inherit}
 .store .sitem .scs{display:flex;align-items:center;width:92px;flex:none}.scn{width:36px;height:36px;flex:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}.scn+.scn{margin-left:-21px}
 .store .sitem.best{border-color:#ffd34d}
 .store .smail{width:100%;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.28);color:#fff;font-weight:600;font-size:16px;outline:none;margin:6px 0}
+.store .acctline{font-size:13px;opacity:.85;margin:4px 0 8px;display:flex;justify-content:space-between;gap:8px;align-items:center}.store .alink{background:none;border:0;color:#9fd0ff;font-weight:700;font-size:13px;text-decoration:underline;cursor:pointer;padding:0}.store #gBtn{display:flex;justify-content:center;margin:8px 0}.store .sep{text-align:center;font-size:12px;opacity:.6;margin:6px 0}
 .store .smsg{min-height:20px;font-size:13px;margin:6px 0;color:#cfe;font-weight:600}.store .smsg.err{color:#ff9aa0}
 .store .snote{font-size:11.5px;opacity:.7;line-height:1.4}
 .mcard.follow{margin-top:14px;padding:16px 16px 18px;overflow:visible;height:auto}.foltitle{font-size:12px;letter-spacing:.16em;font-weight:800;opacity:.85;margin-bottom:10px}
@@ -2031,9 +2032,22 @@ const RankcoAI = (() => {
     if (ol.state !== 'ok') ol.state = 'bad';
     ol.pinging = false; olShowStatus();
   }
+  /* ---- real accounts: the wallet and every purchase belong to a signed-in account ---- */
+  const AUTH_KEY = 'rankco_auth';
+  const acct = { token: '', user: null };
+  try { const a = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null'); if (a && a.token && a.user) { acct.token = a.token; acct.user = a.user; } } catch (e) {}
+  const authHdr = () => (acct.token ? { Authorization: 'Bearer ' + acct.token } : {});
+  function setAcct(token, user) {
+    acct.token = token || ''; acct.user = user || null;
+    try { if (token) localStorage.setItem(AUTH_KEY, JSON.stringify({ token, user })); else localStorage.removeItem(AUTH_KEY); } catch (e) {}
+    if (!token) { Object.assign(W, { coins: 0, pro: false, pro_until: 0, daily: false, ads: false, ads_forever: false, ads_until: 0 }); }
+    if (user && !ol.name) { ol.name = String(user.name || '').slice(0, 14); }
+  }
+  function sessionExpired() { if (acct.token) { setAcct('', null); toast('You were signed out – please sign in again'); } }
   async function olApi(path, body) {
-    const r = await fetch(API_BASE + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const r = await fetch(API_BASE + path, { method: 'POST', headers: { 'Content-Type': 'application/json', ...authHdr() }, body: JSON.stringify(body || {}) });
     let j = {}; try { j = await r.json(); } catch (e) {}
+    if (r.status === 401 && acct.token && !/\/api\/auth\/(login|register|reset|google)/.test(path)) sessionExpired();
     if (!r.ok) throw new Error(typeof j.detail === 'string' ? j.detail : 'Request failed (' + r.status + ')');
     return j;
   }
@@ -2655,6 +2669,7 @@ const RankcoAI = (() => {
   const soon = (what) => modal(`<h3>${what}</h3><p>This needs support on the game server and isn’t available yet. It’s on the way!</p>`, [{ label: 'OK' }]);
   const ACT = {
     'st:about': () => { renderAbout(); go('about'); },
+    'st:acct': () => accountSheet(),
     'st:buy': () => openStore('coins'),
     'st:sub': () => openStore('sub'),
     'st:ads': () => openStore('ads'),
@@ -2687,6 +2702,7 @@ const RankcoAI = (() => {
         ${grow('st', 'about', 'About game')}
       </div>
       <div class="mcard glass">
+        ${grow('st', 'acct', acct.user ? 'Account · ' + esc(acct.user.name) : 'Sign in / Create account')}
         ${grow('st', 'buy', 'Purchase coins')}
         ${grow('st', 'sub', 'Subscription' + (W.pro ? ' · PRO' : ''))}
         ${grow('st', 'ads', 'Remove ads')}
@@ -2737,7 +2753,8 @@ const RankcoAI = (() => {
      =================================================================== */
   async function apiGet(path) {
     if (!API_SET) throw new Error('Backend URL not set');
-    const r = await fetch(API_BASE + path, { cache: 'no-store' });
+    const r = await fetch(API_BASE + path, { cache: 'no-store', headers: authHdr() });
+    if (r.status === 401 && acct.token) sessionExpired();
     if (!r.ok) throw new Error('Request failed (' + r.status + ')');
     return r.json();
   }
@@ -2971,9 +2988,83 @@ const RankcoAI = (() => {
   const PEND_KEY = 'rankco_pay_pending';
   let storeTab = 'coins', storeBusy = false, storeNote = '';
   async function refreshWallet() {
-    if (!API_SET) return W;
-    try { Object.assign(W, await apiGet('/api/wallet?cid=' + encodeURIComponent(getCid()))); } catch (e) {}
+    if (!API_SET || !acct.token) return W;
+    try { Object.assign(W, await apiGet('/api/wallet')); } catch (e) {}
     return W;
+  }
+  function loadGoogle() {
+    return new Promise((res) => { if (window.google && google.accounts) return res(true); const sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true; sc.onload = () => res(true); sc.onerror = () => res(false); document.head.appendChild(sc); });
+  }
+  let authCfg = null;
+  /* sign in / create account / reset password – `then` runs once the player is signed in */
+  async function authModal(mode, then, note) {
+    mode = mode || 'in';
+    const m = $('#modal'); let msg = note || '', busy = false, resetEmail = '';
+    if (!authCfg && API_SET) { try { authCfg = await apiGet('/api/auth/config'); } catch (e) { authCfg = {}; } }
+    const cfg = authCfg || {};
+    const field = (id, type, ph, ac, val) => `<input class="smail" id="${id}" type="${type}" placeholder="${ph}" autocomplete="${ac}" value="${esc(val || '')}" aria-label="${ph}">`;
+    const draw = () => {
+      const title = { in: 'Sign in', up: 'Create your account', forgot: 'Reset password', reset: 'Choose a new password' }[mode];
+      const sub = { in: 'Your coins, subscription and rating stay safe on your account – on any device.', up: 'Free. Needed for coins, Pro and ad-free purchases so your money is always protected.', forgot: 'We will e-mail you a 6-digit code.', reset: 'Enter the 6-digit code we e-mailed you.' }[mode];
+      const f = { in: field('auEmail', 'email', 'Email', 'email', localStorage.getItem('rankco_email') || '') + field('auPass', 'password', 'Password', 'current-password'),
+        up: field('auName', 'text', 'Display name', 'nickname') + field('auEmail', 'email', 'Email', 'email') + field('auPass', 'password', 'Password (8+ characters)', 'new-password'),
+        forgot: field('auEmail', 'email', 'Email', 'email', localStorage.getItem('rankco_email') || ''),
+        reset: field('auCode', 'text', '6-digit code', 'one-time-code') + field('auPass', 'password', 'New password (8+ characters)', 'new-password') }[mode];
+      m.innerHTML = `<div class="sheet glass store"><h3>${title}</h3><p>${sub}</p>${f}
+        <div class="smsg${/^!/.test(msg) ? ' err' : ''}" id="auMsg">${esc(msg.replace(/^!/, ''))}</div>
+        <button class="btn" id="auGo" style="width:100%">${{ in: 'Sign in', up: 'Create account', forgot: 'Send code', reset: 'Save password' }[mode]}</button>
+        ${(mode === 'in' || mode === 'up') && cfg.google_client_id ? '<div class="sep">or</div><div id="gBtn"></div>' : ''}
+        <div class="acctline" style="margin-top:12px">${mode === 'in' ? '<button class="alink" data-m="up">Create account</button><button class="alink" data-m="forgot">Forgot password?</button>' : mode === 'up' ? '<button class="alink" data-m="in">I already have an account</button>' : '<button class="alink" data-m="in">Back to sign in</button>'}</div>
+        <div class="acts"><button class="btn dark" data-x="close">Cancel</button></div></div>`;
+      m.classList.remove('hidden');
+      const first = $('#auEmail') || $('#auName') || $('#auCode'); if (first && !first.value) { try { first.focus(); } catch (e) {} }
+      if ((mode === 'in' || mode === 'up') && cfg.google_client_id) loadGoogle().then((ok) => {
+        if (!ok || !$('#gBtn')) return;
+        google.accounts.id.initialize({ client_id: cfg.google_client_id, callback: (r) => finish('/api/auth/google', { credential: r.credential }) });
+        google.accounts.id.renderButton($('#gBtn'), { theme: 'filled_blue', size: 'large', text: 'continue_with', shape: 'pill' });
+      });
+    };
+    const setM = (t, err) => { msg = (err ? '!' : '') + t; const el = $('#auMsg'); if (el) { el.textContent = t; el.className = 'smsg' + (err ? ' err' : ''); } };
+    const val = (id) => (($('#' + id) || {}).value || '').trim();
+    async function finish(path, body) {
+      if (busy) return; busy = true; setM('Please wait…');
+      try {
+        const r = await olApi(path, body);
+        setAcct(r.token, r.user); try { localStorage.setItem('rankco_email', r.user.email); } catch (e) {}
+        m.classList.add('hidden'); m.onclick = null; toast('Signed in as ' + r.user.name);
+        refreshWallet().then(() => { checkPayments(); if (app.screen === 'settings') renderSettings(); });
+        if (then) then();
+      } catch (e) { setM(e.message || 'Something went wrong', true); }
+      busy = false;
+    }
+    async function go1() {
+      if (mode === 'in') return finish('/api/auth/login', { email: val('auEmail'), password: ($('#auPass') || {}).value || '' });
+      if (mode === 'up') return finish('/api/auth/register', { name: val('auName'), email: val('auEmail'), password: ($('#auPass') || {}).value || '' });
+      if (mode === 'reset') return finish('/api/auth/reset', { email: resetEmail, code: val('auCode'), password: ($('#auPass') || {}).value || '' });
+      if (busy) return; busy = true; setM('Sending…');
+      try { resetEmail = val('auEmail'); await olApi('/api/auth/forgot', { email: resetEmail }); mode = 'reset'; msg = 'If that email has an account, a code is on its way.'; draw(); }
+      catch (e) { setM(e.message, true); }
+      busy = false;
+    }
+    draw();
+    m.onclick = (e) => {
+      if (e.target === m || e.target.closest('[data-x="close"]')) { m.classList.add('hidden'); m.onclick = null; return; }
+      const t = e.target.closest('[data-m]'); if (t) { mode = t.dataset.m; msg = ''; draw(); return; }
+      if (e.target.closest('#auGo')) go1();
+    };
+    m.onkeydown = (e) => { if (e.key === 'Enter' && e.target.matches('input')) go1(); };
+  }
+  function needAcct(then, why) {
+    if (acct.token) return true;
+    authModal('in', then, why ? '' : ''); return false;
+  }
+  async function signOut() {
+    try { await olApi('/api/auth/logout'); } catch (e) {}
+    setAcct('', null); toast('Signed out'); if (app.screen === 'settings') renderSettings();
+  }
+  function accountSheet() {
+    if (!acct.token) return authModal('in');
+    modal(`<h3>${esc(acct.user.name)}</h3><p>${esc(acct.user.email)}<br>Your wallet, Pro, ad-free status and rating are saved to this account.</p>`, [{ label: 'Close', dark: true }, { label: 'Sign out', fn: signOut }]);
   }
   function openSocial(k) {
     const u = ({ yt: window.RANKCO_YOUTUBE_URL, ig: window.RANKCO_INSTAGRAM_URL, tt: window.RANKCO_TIKTOK_URL })[k];
@@ -2994,36 +3085,35 @@ const RankcoAI = (() => {
     return `<div class="sheet glass store"><h3>${storeTab === 'coins' ? 'Purchase coins' : storeTab === 'ads' ? 'Remove ads' : 'RANKCO Pro'}</h3>
       ${reason ? `<p>${reason}</p>` : ''}
       ${storeTab === 'coins' ? `<div class="sbal"><span>Wallet</span><span>${W.pro ? '<span class="spro">PRO</span> ' : ''}<b>${W.coins}</b> coins</span></div>` : ''}
-      ${API_SET ? items : '<p>The online store needs the game server – set RANKCO_API_URL first.</p>'}
-      <input class="smail" id="stMail" type="email" inputmode="email" autocomplete="email" placeholder="Email for your receipt" value="${esc(localStorage.getItem('rankco_email') || '')}" aria-label="Email for your receipt">
+      ${!API_SET ? '' : ''}${API_SET ? items : '<p>The online store needs the game server – set RANKCO_API_URL first.</p>'}
+      ${acct.user ? `<div class="acctline"><span>Signed in as <b>${esc(acct.user.email)}</b></span></div>` : ''}
       <div class="smsg" id="stMsg">${storeNote}</div>
       <p class="snote">Secure payment by Pesapal (cards &amp; mobile money). ${storeTab === 'coins' ? 'Coins are added to your wallet the moment the payment is confirmed – use them in any game.' : (storeTab === 'ads' ? 'Ads are removed the moment the payment is confirmed.' : 'Your Pro time starts the moment the payment is confirmed.')}</p>
       <div class="acts"><button class="btn dark" data-x="close">Close</button></div></div>`;
   }
   function openStore(tab, reason) {
     storeTab = tab || 'coins'; storeNote = '';
+    if (!needAcct(() => openStore(tab, reason))) return;
     const m = $('#modal');
     const draw = () => { m.innerHTML = storeHTML(reason); m.classList.remove('hidden'); };
-    draw(); refreshWallet().then(() => { if (!m.classList.contains('hidden') && $('#stMail')) { const v = $('#stMail').value; draw(); $('#stMail').value = v; } });
+    draw(); refreshWallet().then(() => { if (!m.classList.contains('hidden') && acct.token) draw(); });
     m.onclick = (e) => {
       const close = () => { m.classList.add('hidden'); m.onclick = null; setTimeout(coinPrompt, 300); };
       if (e.target === m || e.target.closest('[data-x="close"]')) return close();
-      const t = e.target.closest('[data-tab]'); if (t) { storeTab = t.dataset.tab; const v = $('#stMail').value; draw(); $('#stMail').value = v; return; }
+      const t = e.target.closest('[data-tab]'); if (t) { storeTab = t.dataset.tab; draw(); return; }
       const d = e.target.closest('[data-daily]');
-      if (d) { olApi('/api/wallet/daily', { cid: getCid() }).then((w) => { Object.assign(W, w); storeNote = 'Added ' + PRO_DAILY + ' coins to your wallet'; const v = $('#stMail').value; draw(); $('#stMail').value = v; app.coinAsked = {}; }).catch((er) => setMsg(er.message, true)); return; }
+      if (d) { olApi('/api/wallet/daily').then((w) => { Object.assign(W, w); storeNote = 'Added ' + PRO_DAILY + ' coins to your wallet'; draw(); app.coinAsked = {}; }).catch((er) => setMsg(er.message, true)); return; }
       const b = e.target.closest('[data-buy]'); if (b) buy(b.dataset.buy);
     };
   }
   function setMsg(t, err) { const el = $('#stMsg'); storeNote = t; if (el) { el.textContent = t; el.className = 'smsg' + (err ? ' err' : ''); } }
   async function buy(item) {
     if (storeBusy) return;
-    const email = (($('#stMail') || {}).value || '').trim();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { setMsg('Enter a valid email address first', true); try { $('#stMail').focus(); } catch (e) {} return; }
-    try { localStorage.setItem('rankco_email', email); } catch (e) {}
+    if (!acct.token) { authModal('in', () => openStore(storeTab)); return; }
     storeBusy = true; setMsg('Starting secure checkout…');
     const win = window.open('', '_blank');                     // opened now (a tap) so phones do not block it; filled in below
     try {
-      const r = await olApi('/api/pay/order', { cid: getCid(), item, email, return_url: location.href.split('#')[0].split('?')[0] });
+      const r = await olApi('/api/pay/order', { item, return_url: location.href.split('#')[0].split('?')[0] });
       addPending(r.ref);
       if (win) { win.location.href = r.redirect_url; setMsg('Complete the payment in the new tab – this page updates by itself.'); waitPaid(r.ref); }
       else { persist(); location.href = r.redirect_url; }
@@ -3042,7 +3132,7 @@ const RankcoAI = (() => {
         dropPending(ref); Object.assign(W, r.wallet || {});
         const coins = (PACKS.find((p) => p[0] === r.item) || [])[2];
         toast(coins ? `+${coins} coins added to your wallet` : /^ads/.test(r.item) ? 'Ads removed – thank you!' : 'RANKCO Pro is now active');
-        if ($('#modal') && !$('#modal').classList.contains('hidden') && $('#stMail')) { storeNote = coins ? `+${coins} coins added!` : /^ads/.test(r.item) ? 'Ads removed!' : 'Pro activated!'; const v = $('#stMail').value; $('#modal').innerHTML = storeHTML(); $('#stMail').value = v; }
+        if ($('#modal') && !$('#modal').classList.contains('hidden') && $('#stMsg')) { storeNote = coins ? `+${coins} coins added!` : /^ads/.test(r.item) ? 'Ads removed!' : 'Pro activated!'; $('#modal').innerHTML = storeHTML(); }
         app.coinAsked = {}; return 'done';
       }
       if (['FAILED', 'REVERSED', 'INVALID', 'MISMATCH'].includes(r.status)) { dropPending(ref); setMsg('The payment did not go through.', true); return 'failed'; }
@@ -3056,7 +3146,7 @@ const RankcoAI = (() => {
   }
   function checkPayments() {
     try { const u = new URL(location.href), ref = u.searchParams.get('paid'); if (ref) { addPending(ref); u.searchParams.delete('paid'); history.replaceState(null, '', u.pathname + (u.search || '') + u.hash); } } catch (e) {}
-    if (API_SET) getPending().forEach((r) => checkOrder(r));
+    if (API_SET && acct.token) getPending().forEach((r) => checkOrder(r));
   }
 
   /* when a player has spent every coin: offer wallet coins / the store (once per player per match) */
@@ -3069,6 +3159,11 @@ const RankcoAI = (() => {
     const pl = s.players.find((p) => p.type !== 'ai' && p.coins === 0 && p.spent > 0 && (!o || p.id === o.pid) && !app.coinAsked[p.id]);
     if (!pl) return;
     app.coinAsked[pl.id] = true;
+    if (!acct.token) {
+      modal(`<h3>${esc(pl.name)}, you are out of coins</h3><p>Sign in to use wallet coins or buy more. It is free to create an account.</p>`,
+        [{ label: 'Sign in / Create account', fn: () => authModal('in', () => openStore('coins')) }, { label: 'No thanks', dark: true }]);
+      return;
+    }
     await refreshWallet();
     if (!m.classList.contains('hidden') || app.busy) { app.coinAsked[pl.id] = false; return; }
     const n = Math.min(W.coins, 10), who = esc(pl.name);
@@ -3085,7 +3180,7 @@ const RankcoAI = (() => {
       setTimeout(refreshWallet, 1200); return;
     }
     try {
-      const w = await olApi('/api/wallet/spend', { cid: getCid(), n }); Object.assign(W, w);
+      const w = await olApi('/api/wallet/spend', { n }); Object.assign(W, w);
       const res = E.apply(app.session.state, { type: 'topup', n, pid });
       if (res.error) { toast('Could not add coins'); return; }
       app.session.state = res.state; pushLog(`${COINI} ${esc(res.state.players[pid].name)} added <b>${n}</b> coin${n === 1 ? '' : 's'} from the wallet`);
