@@ -1796,7 +1796,7 @@ const RankcoAI = (() => {
     } else {
       st.innerHTML = `${esc(actor.name)} rolled a ${s.roll}<small>${s.bonus ? 'Bonus roll · ' : ''}Choose what to do – or tap a glowing token.${hint}</small>`;
       box.innerHTML = btns(plain);
-      opts.forEach((o) => { if (!o.paid && ['move', 'enter', 'unfreeze'].includes(o.type)) $('#tok-' + s.awaiting + '-' + o.token).classList.add('can'); });
+      opts.forEach((o) => { if (!o.paid && ['move', 'enter', 'unfreeze', 'freeze'].includes(o.type)) $('#tok-' + s.awaiting + '-' + o.token).classList.add('can'); });
     }
     $$('[data-i]', box).forEach((b) => b.onclick = () => dispatch(app.opts[+b.dataset.i]));
   }
@@ -1823,7 +1823,7 @@ const RankcoAI = (() => {
     if (app.busy) return;
     const el = e.currentTarget, s = app.session.state;
     if (+el.dataset.pi !== s.awaiting) return;
-    const o = app.opts.find((x) => !x.paid && x.token === +el.dataset.ti && ['move', 'enter', 'unfreeze'].includes(x.type));
+    const o = app.opts.find((x) => !x.paid && x.token === +el.dataset.ti && ['move', 'enter', 'unfreeze', 'freeze'].includes(x.type));
     if (o && s.phase === 'act') dispatch(o);
   }
 
