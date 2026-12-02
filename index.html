@@ -361,7 +361,7 @@ input{font:inherit}
 .store .sitem:hover:not(:disabled){background:rgba(154,134,230,.3);border-color:#fff}
 .store .sitem .snm{flex:1;line-height:1.25}.store .sitem .snm b{display:block;font-size:15px}.store .sitem .snm small{opacity:.8;font-size:12px}
 .store .sitem .sprice{font-weight:900;font-size:16px;padding:7px 12px;border-radius:12px;background:linear-gradient(135deg,#9b90c8,#5a47a8)}
-.store .sitem .scn{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe58a,#e0a21b);box-shadow:0 0 0 3px rgba(255,211,77,.25);flex:none}
+.store .sitem .scs{display:flex;align-items:center;width:92px;flex:none}.scn{width:36px;height:36px;flex:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}.scn+.scn{margin-left:-21px}
 .store .sitem.best{border-color:#ffd34d}
 .store .smail{width:100%;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.28);color:#fff;font-weight:600;font-size:16px;outline:none;margin:6px 0}
 .store .smsg{min-height:20px;font-size:13px;margin:6px 0;color:#cfe;font-weight:600}.store .smsg.err{color:#ff9aa0}
@@ -2657,7 +2657,7 @@ const RankcoAI = (() => {
     'st:about': () => { renderAbout(); go('about'); },
     'st:buy': () => openStore('coins'),
     'st:sub': () => openStore('sub'),
-    'st:ads': () => openStore('sub'),
+    'st:ads': () => openStore('ads'),
     'ab:share': () => shareApp(),
     'ab:feedback': feedback,
     'os:tournament': () => { renderTour(); go('tournament'); },
@@ -2964,9 +2964,10 @@ const RankcoAI = (() => {
      STORE · WALLET · PESAPAL  (prices are charged by the server; this is only the menu)
      =================================================================== */
   const PRO_DAILY = 2;   // free wallet coins per day for Pro members (keep equal to PRO_DAILY_COINS in main.py)
-  const W = { coins: 0, pro: false, pro_until: 0, daily: false, daily_coins: 2 };
+  const W = { coins: 0, pro: false, pro_until: 0, daily: false, daily_coins: 2, ads: false, ads_forever: false, ads_until: 0 };
   const PACKS = [['starter', 'Starter', 25, '0.99'], ['bronze', 'Bronze', 130, '4.99'], ['silver', 'Silver', 280, '9.99'], ['gold', 'Gold', 600, '19.99'], ['platinum', 'Platinum', 1500, '49.99']];
   const SUBS = [['month', '1 month', 'Billed once – no auto-renewal', '0.99'], ['three', '3 months', 'Billed once – no auto-renewal', '2.99'], ['six', '6 months', 'Save 16% vs monthly', '4.99'], ['year', '1 year', 'Best value – save 16%', '9.99']];
+  const ADSP = [['adsyear', '1 year', 'Billed once – no auto-renewal', '1.99'], ['adsforever', 'Permanent', 'Pay once, ad-free forever', '4.99']];
   const PEND_KEY = 'rankco_pay_pending';
   let storeTab = 'coins', storeBusy = false, storeNote = '';
   async function refreshWallet() {
@@ -2981,19 +2982,22 @@ const RankcoAI = (() => {
   }
   const proDate = () => new Date(W.pro_until * 1000).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
   function storeHTML(reason) {
-    const items = storeTab === 'coins'
-      ? PACKS.map(([id, n, c, p], i) => `<button class="sitem${id === 'silver' ? ' best' : ''}" data-buy="${id}"><span class="scn"></span><span class="snm"><b>${n}</b><small>${c} coins</small></span><span class="sprice">$${p}</span></button>`).join('')
+    const items = storeTab === 'ads'
+      ? (W.ads ? `<div class="sbal"><span>${W.ads_forever ? 'Ads removed <b style="font-size:15px">permanently</b>' : `Ads removed until <b style="font-size:15px">${new Date(W.ads_until * 1000).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}</b>`}</span><span class="spro">AD-FREE</span></div>` : '')
+        + (W.ads_forever ? '' : ADSP.map(([id, n, d, p]) => `<button class="sitem${id === 'adsforever' ? ' best' : ''}" data-buy="${id}"><span class="snm"><b>${n}</b><small>${d}</small></span><span class="sprice">$${p}</span></button>`).join(''))
+      : storeTab === 'coins'
+      ? PACKS.map(([id, n, c, p], i) => `<button class="sitem${id === 'silver' ? ' best' : ''}" data-buy="${id}"><span class="scs">${Array.from({ length: i + 1 }, () => '<svg class="scn" viewBox="-50 -50 100 100" aria-hidden="true"><use href="#rcoin"/></svg>').join('')}</span><span class="snm"><b>${n}</b><small>${c} coins</small></span><span class="sprice">$${p}</span></button>`).join('')
       : (W.pro ? `<div class="sbal"><span>PRO active until <b style="font-size:15px">${proDate()}</b></span><span class="spro">PRO</span></div>` : '')
-        + `<p class="snote" style="margin:0 0 10px">Pro members get <b>${PRO_DAILY} free wallet coins every day</b> and no ads. Buying again adds time to your Pro.</p>`
+        + `<p class="snote" style="margin:0 0 10px">Pro members get <b>${PRO_DAILY} free wallet coins every day</b>. Buying again adds time to your Pro.</p>`
         + (W.pro && W.daily ? `<button class="btn" data-daily="1" style="width:100%;margin-bottom:10px">Claim today’s ${PRO_DAILY} coins</button>` : '')
         + SUBS.map(([id, n, d, p]) => `<button class="sitem${id === 'year' ? ' best' : ''}" data-buy="${id}"><span class="snm"><b>${n}</b><small>${d}</small></span><span class="sprice">$${p}</span></button>`).join('');
-    return `<div class="sheet glass store"><h3>${storeTab === 'coins' ? 'Purchase coins' : 'RANKCO Pro'}</h3>
+    return `<div class="sheet glass store"><h3>${storeTab === 'coins' ? 'Purchase coins' : storeTab === 'ads' ? 'Remove ads' : 'RANKCO Pro'}</h3>
       ${reason ? `<p>${reason}</p>` : ''}
       ${storeTab === 'coins' ? `<div class="sbal"><span>Wallet</span><span>${W.pro ? '<span class="spro">PRO</span> ' : ''}<b>${W.coins}</b> coins</span></div>` : ''}
       ${API_SET ? items : '<p>The online store needs the game server – set RANKCO_API_URL first.</p>'}
       <input class="smail" id="stMail" type="email" inputmode="email" autocomplete="email" placeholder="Email for your receipt" value="${esc(localStorage.getItem('rankco_email') || '')}" aria-label="Email for your receipt">
       <div class="smsg" id="stMsg">${storeNote}</div>
-      <p class="snote">Secure payment by Pesapal (cards &amp; mobile money). ${storeTab === 'coins' ? 'Coins are added to your wallet the moment the payment is confirmed – use them in any game.' : 'Your Pro time starts the moment the payment is confirmed.'}</p>
+      <p class="snote">Secure payment by Pesapal (cards &amp; mobile money). ${storeTab === 'coins' ? 'Coins are added to your wallet the moment the payment is confirmed – use them in any game.' : (storeTab === 'ads' ? 'Ads are removed the moment the payment is confirmed.' : 'Your Pro time starts the moment the payment is confirmed.')}</p>
       <div class="acts"><button class="btn dark" data-x="close">Close</button></div></div>`;
   }
   function openStore(tab, reason) {
@@ -3037,8 +3041,8 @@ const RankcoAI = (() => {
       if (r.credited) {
         dropPending(ref); Object.assign(W, r.wallet || {});
         const coins = (PACKS.find((p) => p[0] === r.item) || [])[2];
-        toast(coins ? `+${coins} coins added to your wallet` : 'RANKCO Pro is now active');
-        if ($('#modal') && !$('#modal').classList.contains('hidden') && $('#stMail')) { storeNote = coins ? `+${coins} coins added!` : 'Pro activated!'; const v = $('#stMail').value; $('#modal').innerHTML = storeHTML(); $('#stMail').value = v; }
+        toast(coins ? `+${coins} coins added to your wallet` : /^ads/.test(r.item) ? 'Ads removed – thank you!' : 'RANKCO Pro is now active');
+        if ($('#modal') && !$('#modal').classList.contains('hidden') && $('#stMail')) { storeNote = coins ? `+${coins} coins added!` : /^ads/.test(r.item) ? 'Ads removed!' : 'Pro activated!'; const v = $('#stMail').value; $('#modal').innerHTML = storeHTML(); $('#stMail').value = v; }
         app.coinAsked = {}; return 'done';
       }
       if (['FAILED', 'REVERSED', 'INVALID', 'MISMATCH'].includes(r.status)) { dropPending(ref); setMsg('The payment did not go through.', true); return 'failed'; }
