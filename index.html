@@ -349,6 +349,26 @@ input{font:inherit}
 .dock .die i{width:11px;height:11px}
 @media (max-width:480px){.dock .panel{grid-template-areas:"status die" "ctrl ctrl"}}
 .dock .opt{padding:10px 12px;font-size:13px}
+/* store / follow us */
+.sheet.store{max-height:88vh;overflow:auto;width:min(94vw,460px)}
+.store .sbal{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);margin:8px 0 12px;font-weight:700}
+.store .sbal b{font-size:20px;color:#ffd34d}
+.store .spro{font-size:11px;letter-spacing:.12em;padding:3px 9px;border-radius:99px;background:linear-gradient(135deg,#ffd34d,#f39419);color:#2a1a00;font-weight:900}
+.store .stabs{display:flex;gap:8px;margin-bottom:10px}
+.store .stabs button{flex:1;padding:10px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.2);font-weight:800;font-size:13px;letter-spacing:.05em}
+.store .stabs button.on{background:rgba(154,134,230,.45);border-color:#fff}
+.store .sitem{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;margin-bottom:8px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.2);transition:.15s}
+.store .sitem:hover:not(:disabled){background:rgba(154,134,230,.3);border-color:#fff}
+.store .sitem .snm{flex:1;line-height:1.25}.store .sitem .snm b{display:block;font-size:15px}.store .sitem .snm small{opacity:.8;font-size:12px}
+.store .sitem .sprice{font-weight:900;font-size:16px;padding:7px 12px;border-radius:12px;background:linear-gradient(135deg,#9b90c8,#5a47a8)}
+.store .sitem .scn{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe58a,#e0a21b);box-shadow:0 0 0 3px rgba(255,211,77,.25);flex:none}
+.store .sitem.best{border-color:#ffd34d}
+.store .smail{width:100%;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.28);color:#fff;font-weight:600;font-size:16px;outline:none;margin:6px 0}
+.store .smsg{min-height:20px;font-size:13px;margin:6px 0;color:#cfe;font-weight:600}.store .smsg.err{color:#ff9aa0}
+.store .snote{font-size:11.5px;opacity:.7;line-height:1.4}
+.mcard.follow{margin-top:14px;padding:16px 16px 18px;overflow:visible;height:auto}.foltitle{font-size:12px;letter-spacing:.16em;font-weight:800;opacity:.85;margin-bottom:10px}
+.soc{display:flex;gap:10px}.socbtn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border-radius:16px;font-weight:800;font-size:14px;border:1px solid rgba(255,255,255,.3);color:#fff}
+.socbtn svg{width:22px;height:22px}.socbtn.yt{background:linear-gradient(135deg,#d62323,#7d1010)}.socbtn.ig{background:linear-gradient(135deg,#8a3ab9,#e95950 60%,#fccc63)}
 /* dice beside the active player's coin tray (on the board) */
 .dock .panel.nodie{grid-template-columns:minmax(0,1fr);grid-template-areas:"status" "ctrl"}
 .board-wrap>.die.tdie{position:absolute;left:0;top:0;z-index:30;box-sizing:border-box;width:calc(var(--u,5px) * 11);height:calc(var(--u,5px) * 11);padding:calc(var(--u,5px) * 1.5);gap:0;border-radius:calc(var(--u,5px) * 2.6);
@@ -581,7 +601,8 @@ body.olive .ol-dock{display:flex}
 <!-- ONLINE PLAY: paste your Render backend URL here (no trailing slash). You can also open the page with ?api=https://... once. -->
 <script>window.RANKCO_API_URL = 'https://rankco.onrender.com';</script>
 <!-- Music file (same folder as index.html) and the e-mail address that receives feedback from About > Feedback (leave '' until you have one). -->
-<script>window.RANKCO_MUSIC_URL = 'ordinary.mp3'; window.RANKCO_FEEDBACK_EMAIL = '';</script>
+<script>window.RANKCO_MUSIC_URL = 'ordinary.mp3'; window.RANKCO_FEEDBACK_EMAIL = '';
+window.RANKCO_YOUTUBE_URL = ''; window.RANKCO_INSTAGRAM_URL = '';   // put your channel / profile links here</script>
 <!-- RANKCO recovery coin (shared by the board trays, player cards, buttons and log) -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
@@ -1020,6 +1041,12 @@ const RankcoEngine = (() => {
   function apply(state, action, opts) {
     const s = clone(state), events = [];
     if (s.phase === 'over') return { error: 'game over' };
+    if (action.type === 'topup') {        // coins from the store / wallet: any time, never changes whose turn it is
+      const n = action.n | 0, who = action.pid !== undefined ? action.pid : s.awaiting;
+      if (!(n >= 1 && n <= 50) || !s.players[who]) return { error: 'bad top-up' };
+      s.players[who].coins += n;
+      return { state: s, events: [{ t: 'topup', pi: who, n }] };
+    }
     if (!listOptions(s).some((o) => same(o, action))) return { error: 'illegal action', action };
     const pi = s.phase === 'setback' ? s.awaiting : s.turn;
     const P = s.players[pi];
@@ -1656,7 +1683,7 @@ const RankcoAI = (() => {
     const s = app.session.state;
     renderBanner(); renderPlayers(); renderCoins(); layout(); renderControls(); placeDie();
     if (s.lastRoll && !app.busy) renderDie(s.lastRoll);
-    persist();
+    persist(); if (!app.busy) setTimeout(coinPrompt, 600);
   }
 
   function renderBanner() {
@@ -1852,6 +1879,7 @@ const RankcoAI = (() => {
         case 'unfreeze': app.view[key].frozen = false; layout(); flash('UNFROZEN', '#6ff0a0'); pushLog(`🔥 ${name(e.pi)} unfroze Token ${e.ti + 1}${e.paid ? ' (1 coin)' : ''}`); await sleep(1050); break;
         case 'recover': pushLog(`${COINI} ${name(e.pi)} reclaimed a coin from the pot`); await coinFromCentre(e.pi); await sleep(200); break;
         case 'pass': pushLog(`${name(e.pi)} could not move`); await sleep(350); break;
+        case 'topup': pushLog(`${COINI} ${name(e.pi)} added <b>${e.n}</b> coin${e.n === 1 ? '' : 's'} from the wallet`); flash(`+${e.n} COINS`, '#ffd34d'); await sleep(500); break;
         case 'finish': app.view[key].p = E.GOAL; layout(); flash('🏅 REACHED THE CENTRE', col); pushLog(`🏅 ${name(e.pi)}'s Token ${e.ti + 1} reached the centre!`); await sleep(1000); break;
         case 'bonus': flash('🎲 BONUS ROLL', col); await sleep(500); break;
         case 'win': pushLog(`🏆 <b>${name(e.pi)} wins!</b>`); break;
@@ -2129,7 +2157,7 @@ const RankcoAI = (() => {
         else if (o.ws && o.ws.readyState === 1) setConn('');
         break;
       }
-      case 'reject': o.sent = false; if (m.reason === 'seq') olResync(); else { renderControls(); } break;
+      case 'reject': o.sent = false; if (m.reason === 'seq') olResync(); else { if (m.reason === 'wallet') toast('Not enough coins in your wallet'); else if (m.reason === 'tournament') toast('Bought coins are not allowed in tournament matches'); renderControls(); } break;
       case 'left': case 'forfeit': {
         const over = app.session && app.session.state && app.session.state.phase === 'over';
         if (over) break;
@@ -2191,7 +2219,7 @@ const RankcoAI = (() => {
     while (o.q.length) {
       const m = o.q.shift(), s = app.session.state;
       if (s.phase === 'over') continue;
-      const res = s.awaiting === m.pid ? E.apply(s, m.action, { dice: m.dice }) : { error: 'not their turn' };
+      const res = (s.awaiting === m.pid || m.action.type === 'topup') ? E.apply(s, m.action, { dice: m.dice }) : { error: 'not their turn' };
       if (res.error) { console.warn('out of sync', res, m); o.pumping = false; o.q = []; olResync(); return; }
       app.busy = true; app.session.state = res.state; o.sent = false; renderControls();
       await animate(res.events);
@@ -2604,7 +2632,7 @@ const RankcoAI = (() => {
     else if (t === 't') { const k = el.dataset.k; setPref(k, !prefs[k]); el.setAttribute('aria-checked', !!prefs[k]); $('.sw2', el).classList.toggle('on', !!prefs[k]); }
     else if (t === 'g') { const f = ACT[el.dataset.sc + ':' + el.dataset.k]; if (f) f(); }
   }
-  ['#settingsRoot', '#aboutRoot', '#osettingsRoot'].forEach((id) => $(id).addEventListener('click', menuClick));
+  ['#aboutRoot', '#osettingsRoot'].forEach((id) => $(id).addEventListener('click', menuClick));
 
   /* ---- actions ---- */
   async function shareApp(url, text) {
@@ -2626,7 +2654,9 @@ const RankcoAI = (() => {
   const soon = (what) => modal(`<h3>${what}</h3><p>This needs support on the game server and isn’t available yet. It’s on the way!</p>`, [{ label: 'OK' }]);
   const ACT = {
     'st:about': () => { renderAbout(); go('about'); },
-    'st:ads': () => modal('<h3>Remove ads</h3><p>This version of RANKCO has no ads, so there is nothing to remove.</p>', [{ label: 'OK' }]),
+    'st:buy': () => openStore('coins'),
+    'st:sub': () => openStore('sub'),
+    'st:ads': () => openStore('sub'),
     'ab:share': () => shareApp(),
     'ab:feedback': feedback,
     'os:tournament': () => { renderTour(); go('tournament'); },
@@ -2655,7 +2685,16 @@ const RankcoAI = (() => {
         ${xrow('st', 'lang', 'Language', `<span class="pill-w">${lang[1]}</span>`, langBody())}
         ${grow('st', 'about', 'About game')}
       </div>
-      <div class="mcard glass">${grow('st', 'ads', 'Remove ads')}</div>`;
+      <div class="mcard glass">
+        ${grow('st', 'buy', 'Purchase coins')}
+        ${grow('st', 'sub', 'Subscription' + (W.pro ? ' · PRO' : ''))}
+        ${grow('st', 'ads', 'Remove ads')}
+      </div>
+      <div class="mcard glass follow"><div class="foltitle">FOLLOW US</div>
+        <div class="soc"><button class="socbtn yt" data-soc="yt" aria-label="Follow us on YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1c.4-1.6.5-3.2.5-4.8s-.1-3.2-.5-4.8zM9.7 15.1V8.9l5.8 3.1z"/></svg>YouTube</button>
+        <button class="socbtn ig" data-soc="ig" aria-label="Follow us on Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M7.5 2.8h9a4.7 4.7 0 0 1 4.7 4.7v9a4.7 4.7 0 0 1-4.7 4.7h-9a4.7 4.7 0 0 1-4.7-4.7v-9a4.7 4.7 0 0 1 4.7-4.7z"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.3" fill="currentColor"/></svg>Instagram</button></div></div>`;
+    $('#settingsRoot').onclick = (e) => { menuClick(e); const b = e.target.closest('[data-soc]'); if (b) openSocial(b.dataset.soc); };
+    refreshWallet().then(() => { if (app.screen === 'settings') { const r = $('#settingsRoot [data-k="sub"]'); if (r && W.pro) r.firstElementChild.textContent = 'Subscription · PRO'; } });
     $('#stBack').onclick = () => { const f = app.setFrom || 'modes'; if (f === 'welcome') go('welcome'); else if (f === 'online') { renderOnline(); go('online'); } else { renderModes(); go('modes'); } };
   }
   const TERMS_HTML = '<p style="font-weight:800;letter-spacing:.06em">USER TERMS AND CONDITIONS</p><p>Platform: Rankco Digital Game<br>Business Operator: Sycoard Games<br>Effective Date: 1st December 2026</p><p style="margin-top:14px"><b>1. Introduction</b></p><p>Welcome to Rankco, a digital board game operated by Sycoard Games.</p><p>These Terms and Conditions govern access to and use of Rankco, including player accounts, gameplay, subscriptions, tournaments and other services provided through the platform.</p><p>By registering, accessing or playing Rankco, you agree to comply with these Terms and Conditions. If you do not agree with these terms, you should not use the platform.</p><p style="margin-top:14px"><b>2. Ownership and Intellectual Property</b></p><p>Rankco is an original board game developed under Sycoard Games.</p><p>All applicable intellectual property rights relating to the original game, its name, rules, branding, designs, artwork and other protected materials remain with their respective legal owners.</p><p>The digital adaptation is operated under the Sycoard Games business.</p><p>Users are not permitted to:</p><ul style="padding-left:20px;margin:6px 0 10px"><li>Copy, reproduce or distribute Rankco without authorisation.</li><li>Sell, modify or commercially exploit the game without written permission.</li><li>Copy the software, interface, graphics or other protected platform materials.</li><li>Use the Rankco name or branding without authorisation.</li></ul><p style="margin-top:14px"><b>3. User Registration and Accounts</b></p><p>Players may be required to create an account before accessing certain Rankco services.</p><p>Users agree to:</p><ul style="padding-left:20px;margin:6px 0 10px"><li>Provide accurate registration information.</li><li>Maintain the confidentiality of their login credentials.</li><li>Avoid sharing accounts in ways that compromise security or violate platform rules.</li><li>Notify Sycoard Games of suspected unauthorised account access.</li><li>Use only one account where the platform\'s rules require it.</li></ul><p>Users are responsible for activities carried out through their accounts, subject to applicable law.</p><p style="margin-top:14px"><b>4. Fair Play and Player Conduct</b></p><p>All players must participate honestly and fairly. The following activities are prohibited:</p><ul style="padding-left:20px;margin:6px 0 10px"><li>Cheating or manipulating game outcomes.</li><li>Using bots, scripts or unauthorised software.</li><li>Exploiting system errors or technical vulnerabilities.</li><li>Colluding with other players to manipulate tournaments.</li><li>Creating fraudulent accounts.</li><li>Harassing, threatening or abusing other users.</li><li>Interfering with the normal operation of Rankco.</li></ul><p>Sycoard Games may investigate suspected violations and take appropriate action.</p><p style="margin-top:14px"><b>5. Official Rankco Game Rules</b></p><p>Players must follow the official Rankco gameplay rules. Game outcomes must be determined by the approved game mechanics and system.</p><p>Sycoard Games may update gameplay features, rules and system functions where necessary, while communicating material changes to users.</p><p style="margin-top:14px"><b>6. Free-to-Play Services</b></p><p>Rankco may provide free-to-play services. Free access may be subject to limitations, availability, promotional conditions or platform rules.</p><p>Sycoard Games reserves the right to modify or discontinue free services with appropriate notice where reasonably practicable.</p><p style="margin-top:14px"><b>7. Paid Subscriptions</b></p><p>Rankco may offer monthly subscriptions or other paid membership packages. Before subscribing, users will be informed of:</p><ul style="padding-left:20px;margin:6px 0 10px"><li>Subscription prices.</li><li>Subscription duration.</li><li>Available features.</li><li>Payment requirements.</li><li>Renewal and cancellation conditions.</li></ul><p>Users must ensure that their payments are authorised.</p><p>Subscription cancellation will prevent future renewals according to the applicable subscription terms. Cancellation does not automatically entitle a user to a refund for an already commenced subscription period.</p><p style="margin-top:14px"><b>8. Paid Tournament Matches</b></p><p>Rankco may offer tournaments and competitive matches requiring an entry fee. Before entering a paid tournament, users must be informed of:</p><ul style="padding-left:20px;margin:6px 0 10px"><li>Entry fees.</li><li>Tournament rules.</li><li>Eligibility requirements.</li><li>Prize details, where applicable.</li><li>Winner determination procedures.</li><li>Payment and prize distribution conditions.</li><li>Cancellation and refund arrangements.</li></ul>';
@@ -2921,6 +2960,135 @@ const RankcoAI = (() => {
   /* resume a tournament after a page reload */
   try { const sv = JSON.parse(localStorage.getItem(TR_KEY) || 'null'); if (sv && sv.code && sv.token && API_SET) { tr.code = sv.code; tr.token = sv.token; trConnect(); } } catch (e) {}
 
+  /* ===================================================================
+     STORE · WALLET · PESAPAL  (prices are charged by the server; this is only the menu)
+     =================================================================== */
+  const W = { coins: 0, pro: false, pro_until: 0, daily: false, daily_coins: 5 };
+  const PACKS = [['starter', 'Starter', 25, '0.99'], ['bronze', 'Bronze', 130, '4.99'], ['silver', 'Silver', 280, '9.99'], ['gold', 'Gold', 600, '19.99'], ['platinum', 'Platinum', 1500, '49.99']];
+  const SUBS = [['month', '1 month', 'Billed once – no auto-renewal', '0.99'], ['six', '6 months', 'Save 16% vs monthly', '4.99'], ['year', '1 year', 'Best value – save 16%', '9.99']];
+  const PEND_KEY = 'rankco_pay_pending';
+  let storeTab = 'coins', storeBusy = false, storeNote = '';
+  async function refreshWallet() {
+    if (!API_SET) return W;
+    try { Object.assign(W, await apiGet('/api/wallet?cid=' + encodeURIComponent(getCid()))); } catch (e) {}
+    return W;
+  }
+  function openSocial(k) {
+    const u = k === 'yt' ? window.RANKCO_YOUTUBE_URL : window.RANKCO_INSTAGRAM_URL;
+    if (!u) { toast('Link coming soon'); return; }
+    window.open(u, '_blank', 'noopener');
+  }
+  const proDate = () => new Date(W.pro_until * 1000).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+  function storeHTML(reason) {
+    const items = storeTab === 'coins'
+      ? PACKS.map(([id, n, c, p], i) => `<button class="sitem${id === 'silver' ? ' best' : ''}" data-buy="${id}"><span class="scn"></span><span class="snm"><b>${n}</b><small>${c} coins</small></span><span class="sprice">$${p}</span></button>`).join('')
+      : (W.pro ? `<div class="sbal"><span>PRO active until <b style="font-size:15px">${proDate()}</b></span><span class="spro">PRO</span></div>` : '')
+        + `<p class="snote" style="margin:0 0 10px">Pro members get <b>${W.daily_coins} free wallet coins every day</b> and no ads. Buying again adds time to your Pro.</p>`
+        + (W.pro && W.daily ? `<button class="btn" data-daily="1" style="width:100%;margin-bottom:10px">Claim today’s ${W.daily_coins} coins</button>` : '')
+        + SUBS.map(([id, n, d, p]) => `<button class="sitem${id === 'year' ? ' best' : ''}" data-buy="${id}"><span class="snm"><b>${n}</b><small>${d}</small></span><span class="sprice">$${p}</span></button>`).join('');
+    return `<div class="sheet glass store"><h3>${storeTab === 'coins' ? 'Purchase coins' : 'RANKCO Pro'}</h3>
+      ${reason ? `<p>${reason}</p>` : ''}
+      <div class="sbal"><span>Wallet</span><span>${W.pro ? '<span class="spro">PRO</span> ' : ''}<b>${W.coins}</b> coins</span></div>
+      <div class="stabs"><button data-tab="coins" class="${storeTab === 'coins' ? 'on' : ''}">COINS</button><button data-tab="sub" class="${storeTab === 'sub' ? 'on' : ''}">SUBSCRIPTION</button></div>
+      ${API_SET ? items : '<p>The online store needs the game server – set RANKCO_API_URL first.</p>'}
+      <input class="smail" id="stMail" type="email" inputmode="email" autocomplete="email" placeholder="Email for your receipt" value="${esc(localStorage.getItem('rankco_email') || '')}" aria-label="Email for your receipt">
+      <div class="smsg" id="stMsg">${storeNote}</div>
+      <p class="snote">Secure payment by Pesapal (cards &amp; mobile money). Coins are added to your wallet the moment the payment is confirmed – use them in any game.</p>
+      <div class="acts"><button class="btn dark" data-x="close">Close</button></div></div>`;
+  }
+  function openStore(tab, reason) {
+    storeTab = tab || 'coins'; storeNote = '';
+    const m = $('#modal');
+    const draw = () => { m.innerHTML = storeHTML(reason); m.classList.remove('hidden'); };
+    draw(); refreshWallet().then(() => { if (!m.classList.contains('hidden') && $('#stMail')) { const v = $('#stMail').value; draw(); $('#stMail').value = v; } });
+    m.onclick = (e) => {
+      const close = () => { m.classList.add('hidden'); m.onclick = null; setTimeout(coinPrompt, 300); };
+      if (e.target === m || e.target.closest('[data-x="close"]')) return close();
+      const t = e.target.closest('[data-tab]'); if (t) { storeTab = t.dataset.tab; const v = $('#stMail').value; draw(); $('#stMail').value = v; return; }
+      const d = e.target.closest('[data-daily]');
+      if (d) { olApi('/api/wallet/daily', { cid: getCid() }).then((w) => { Object.assign(W, w); storeNote = 'Added ' + W.daily_coins + ' coins to your wallet'; const v = $('#stMail').value; draw(); $('#stMail').value = v; app.coinAsked = {}; }).catch((er) => setMsg(er.message, true)); return; }
+      const b = e.target.closest('[data-buy]'); if (b) buy(b.dataset.buy);
+    };
+  }
+  function setMsg(t, err) { const el = $('#stMsg'); storeNote = t; if (el) { el.textContent = t; el.className = 'smsg' + (err ? ' err' : ''); } }
+  async function buy(item) {
+    if (storeBusy) return;
+    const email = (($('#stMail') || {}).value || '').trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { setMsg('Enter a valid email address first', true); try { $('#stMail').focus(); } catch (e) {} return; }
+    try { localStorage.setItem('rankco_email', email); } catch (e) {}
+    storeBusy = true; setMsg('Starting secure checkout…');
+    const win = window.open('', '_blank');                     // opened now (a tap) so phones do not block it; filled in below
+    try {
+      const r = await olApi('/api/pay/order', { cid: getCid(), item, email, return_url: location.href.split('#')[0].split('?')[0] });
+      addPending(r.ref);
+      if (win) { win.location.href = r.redirect_url; setMsg('Complete the payment in the new tab – this page updates by itself.'); waitPaid(r.ref); }
+      else { persist(); location.href = r.redirect_url; }
+    } catch (e) { if (win) win.close(); setMsg(e.message || 'Could not start the payment', true); }
+    storeBusy = false;
+  }
+  const getPending = () => { try { return JSON.parse(localStorage.getItem(PEND_KEY) || '[]'); } catch (e) { return []; } };
+  const setPending = (a) => { try { localStorage.setItem(PEND_KEY, JSON.stringify(a.slice(-10))); } catch (e) {} };
+  const addPending = (ref) => setPending(getPending().concat(ref));
+  const dropPending = (ref) => setPending(getPending().filter((x) => x !== ref));
+  const waiting = new Set();
+  async function checkOrder(ref) {
+    try {
+      const r = await apiGet('/api/pay/status?ref=' + encodeURIComponent(ref));
+      if (r.credited) {
+        dropPending(ref); Object.assign(W, r.wallet || {});
+        const coins = (PACKS.find((p) => p[0] === r.item) || [])[2];
+        toast(coins ? `+${coins} coins added to your wallet` : 'RANKCO Pro is now active');
+        if ($('#modal') && !$('#modal').classList.contains('hidden') && $('#stMail')) { storeNote = coins ? `+${coins} coins added!` : 'Pro activated!'; const v = $('#stMail').value; $('#modal').innerHTML = storeHTML(); $('#stMail').value = v; }
+        app.coinAsked = {}; return 'done';
+      }
+      if (['FAILED', 'REVERSED', 'INVALID', 'MISMATCH'].includes(r.status)) { dropPending(ref); setMsg('The payment did not go through.', true); return 'failed'; }
+    } catch (e) {}
+    return 'wait';
+  }
+  async function waitPaid(ref) {
+    if (waiting.has(ref)) return; waiting.add(ref);
+    for (let i = 0; i < 160; i++) { await sleep(3000); const r = await checkOrder(ref); if (r !== 'wait') break; }
+    waiting.delete(ref);
+  }
+  function checkPayments() {
+    try { const u = new URL(location.href), ref = u.searchParams.get('paid'); if (ref) { addPending(ref); u.searchParams.delete('paid'); history.replaceState(null, '', u.pathname + (u.search || '') + u.hash); } } catch (e) {}
+    if (API_SET) getPending().forEach((r) => checkOrder(r));
+  }
+
+  /* when a player has spent every coin: offer wallet coins / the store (once per player per match) */
+  async function coinPrompt() {
+    const s = app.session && app.session.state; if (!s || s.phase === 'over' || app.busy || app.screen !== 'game') return;
+    const o = app.online; if (o && (o.spectator || o.tour || !o.started)) return;
+    const m = $('#modal'); if (!m.classList.contains('hidden')) return;
+    const key = JSON.stringify([o && o.code, app.session.cfg && app.session.cfg.seed]);
+    if (app.coinKey !== key) { app.coinKey = key; app.coinAsked = {}; }
+    const pl = s.players.find((p) => p.type !== 'ai' && p.coins === 0 && p.spent > 0 && (!o || p.id === o.pid) && !app.coinAsked[p.id]);
+    if (!pl) return;
+    app.coinAsked[pl.id] = true;
+    await refreshWallet();
+    if (!m.classList.contains('hidden') || app.busy) { app.coinAsked[pl.id] = false; return; }
+    const n = Math.min(W.coins, 10), who = esc(pl.name);
+    const acts = [];
+    if (n > 0) acts.push({ label: `Use ${n} coin${n === 1 ? '' : 's'} from wallet`, fn: () => useWallet(pl.id, n) });
+    acts.push({ label: 'Buy coins', fn: () => openStore('coins', 'Get coins to keep unfreezing, entering and holding your ground.') }, { label: 'No thanks', dark: true });
+    modal(`<h3>${who}, you are out of coins</h3><p>Coins let you unfreeze a token, enter the board without a 6 and hold a tile against a setback. ${n > 0 ? `You have <b>${W.coins}</b> in your wallet.` : 'Want to buy more?'}</p>`, acts);
+  }
+  async function useWallet(pid, n) {
+    const o = app.online;
+    if (o) {
+      if (!o.ws || o.ws.readyState !== 1) { toast('Not connected'); return; }
+      o.ws.send(JSON.stringify({ type: 'action', seq: o.recv, pid: o.pid, action: { type: 'topup', n } }));
+      setTimeout(refreshWallet, 1200); return;
+    }
+    try {
+      const w = await olApi('/api/wallet/spend', { cid: getCid(), n }); Object.assign(W, w);
+      const res = E.apply(app.session.state, { type: 'topup', n, pid });
+      if (res.error) { toast('Could not add coins'); return; }
+      app.session.state = res.state; pushLog(`${COINI} ${esc(res.state.players[pid].name)} added <b>${n}</b> coin${n === 1 ? '' : 's'} from the wallet`);
+      renderAll(); persist(); toast(`+${n} coins`);
+    } catch (e) { toast(e.message || 'Could not use wallet coins'); }
+  }
+
   /* ---- keep data across reloads: setups, names/flags, online name and the game in progress ---- */
   const SAVE_KEY = 'rankco_save'; let booted = false;
   function persist() {
@@ -2966,7 +3134,7 @@ const RankcoAI = (() => {
       try { app.mode = saved.game.mode; if (saved.game.log) app.log = saved.game.log; beginSession(saved.game.cfg, saved.game.state, true); }
       catch (e) { console.warn('resume failed', e); go('welcome'); }
     } else go('welcome');
-    booted = true; persist();
+    booted = true; persist(); checkPayments();
   }, 3000);
   window.RANKCO = { E, AI, app };   // handy for future online adapters / debugging
 })();
