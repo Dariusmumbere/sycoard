@@ -603,7 +603,7 @@ body.olive .ol-dock{display:flex}
 <script>window.RANKCO_API_URL = 'https://rankco.onrender.com';</script>
 <!-- Music file (same folder as index.html) and the e-mail address that receives feedback from About > Feedback (leave '' until you have one). -->
 <script>window.RANKCO_MUSIC_URL = 'ordinary.mp3'; window.RANKCO_FEEDBACK_EMAIL = '';
-window.RANKCO_YOUTUBE_URL = ''; window.RANKCO_INSTAGRAM_URL = ''; window.RANKCO_TIKTOK_URL = '';   // put your channel / profile links here</script>
+window.RANKCO_YOUTUBE_URL = 'https://youtube.com/@sycoard?si=Dykh6aNRLZcDVpBE'; window.RANKCO_INSTAGRAM_URL = 'https://www.instagram.com/p/DfpamE-CNxI/?utm_source=ig_web_copy_link&jplx=NTc4MTIwNjQ2YQ=='; window.RANKCO_TIKTOK_URL = '';   // put your channel / profile links here</script>
 <!-- RANKCO recovery coin (shared by the board trays, player cards, buttons and log) -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
@@ -2966,7 +2966,7 @@ const RankcoAI = (() => {
   const PRO_DAILY = 2;   // free wallet coins per day for Pro members (keep equal to PRO_DAILY_COINS in main.py)
   const W = { coins: 0, pro: false, pro_until: 0, daily: false, daily_coins: 2 };
   const PACKS = [['starter', 'Starter', 25, '0.99'], ['bronze', 'Bronze', 130, '4.99'], ['silver', 'Silver', 280, '9.99'], ['gold', 'Gold', 600, '19.99'], ['platinum', 'Platinum', 1500, '49.99']];
-  const SUBS = [['month', '1 month', 'Billed once – no auto-renewal', '0.99'], ['six', '6 months', 'Save 16% vs monthly', '4.99'], ['year', '1 year', 'Best value – save 16%', '9.99']];
+  const SUBS = [['month', '1 month', 'Billed once – no auto-renewal', '0.99'], ['three', '3 months', 'Billed once – no auto-renewal', '2.99'], ['six', '6 months', 'Save 16% vs monthly', '4.99'], ['year', '1 year', 'Best value – save 16%', '9.99']];
   const PEND_KEY = 'rankco_pay_pending';
   let storeTab = 'coins', storeBusy = false, storeNote = '';
   async function refreshWallet() {
