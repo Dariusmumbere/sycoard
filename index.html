@@ -1520,14 +1520,23 @@ const RankcoAI = (() => {
       <path d="M2.8 1.9L4.7 .3L3.5 -2" fill="none" stroke="${SOLD[color]}" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></g>`;
   const CENTRE_FALLBACK = `<g transform="translate(50 50)"><circle r="5.2" fill="#fdb10a" stroke="#0a0a0a" stroke-width=".9"/><path d="M-3.6 -3.4Q-4.6 -.2 -2.4 2.6Q-1.2 4.2 -2.6 4.9L-4 3.6Q-5.3 -.5 -3.6 -3.4Z" fill="#d1d2d4"/><path d="M-.6 -4.9V-1.6Q.4 -2.5 1.4 -1.2Q3.2 1.8 2.2 4.8L.6 5Q1.4 2.4 -.2 -.4Q-1.2 -2 -.6 -4.9Z" fill="#d1d2d4"/></g>`;
 
-  function boardSVG(players) {
+  /* Board 2 - "Pearl of Africa" artwork (board2.webp, same folder as index.html). It is laid over the same 10 x 10 grid as Board 1,
+     so tokens, trays, coins and highlights work unchanged. Board 1 stays the default. */
+  const BOARD2_SRC = 'board2.webp';
+  const BOARD2_IMG = `<image href="${BOARD2_SRC}" x="-3.115" y="-3.836" width="106.092" height="107.97" preserveAspectRatio="none" onerror="window.__b2fail && window.__b2fail()"/>`;
+  const board2Probe = (ok, bad) => { const im = new Image(); im.onload = ok; im.onerror = bad; im.src = BOARD2_SRC; };
+
+  function boardSVG(players, which) {
     let h = `<defs>
       <linearGradient id="leather" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b96a33"/><stop offset="1" stop-color="#85441f"/></linearGradient>
       <pattern id="grain" width="3" height="3" patternUnits="userSpaceOnUse"><circle cx=".8" cy=".9" r=".32" fill="#000" fill-opacity=".1"/><circle cx="2.3" cy="2.2" r=".26" fill="#fff" fill-opacity=".08"/></pattern>
       <radialGradient id="gold" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fff2a6"/><stop offset=".5" stop-color="#f7c61e"/><stop offset="1" stop-color="#d28a00"/></radialGradient>
       <radialGradient id="ball" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></radialGradient>
       ${E.COLORS.map((c) => `<linearGradient id="t-${c}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${TOPC[c]}"/><stop offset="1" stop-color="${HEX[c]}"/></linearGradient>`).join('')}
-    </defs>
+    </defs>`;
+    if (which === 2) h += BOARD2_IMG;
+    else {
+    h += `
     <rect x="-7" y="-7" width="114" height="116" rx="4.6" fill="url(#leather)" stroke="#4d2410" stroke-width=".6"/>
     <rect x="-7" y="-7" width="114" height="116" rx="4.6" fill="url(#grain)"/>
     <rect x="-6.3" y="-6.3" width="112.6" height="114.6" rx="4" fill="none" stroke="#e0a066" stroke-opacity=".5" stroke-width=".4"/>
@@ -1557,6 +1566,7 @@ const RankcoAI = (() => {
     // centre: the RANKCO logo
     h += `<rect x="40.5" y="40.5" width="19" height="19" rx="2.6" fill="#fff" stroke="#111" stroke-width=".9"/>`;
     h += window.LOGO_OK === false ? CENTRE_FALLBACK : `<image href="logo.png" x="44" y="44" width="12" height="12" preserveAspectRatio="xMidYMid meet"/>`;
+    }
     // the pot: spent coins pile up in the middle of the board
     if (players.length) h += '<g id="potg"><circle class="phit" cx="50" cy="50" r="9" fill="#000" fill-opacity="0"/>' + Array.from({ length: 8 }, (_, k) => { const [x, y] = potXY(k);
       return `<g id="pot-${k}" style="display:none" transform="translate(${x.toFixed(2)} ${y.toFixed(2)})"><circle r="2.3" cx=".25" cy=".45" fill="rgba(0,0,0,.5)"/><use href="#rcoin" transform="scale(.044)"/></g>`; }).join('') + '</g>';
@@ -1653,7 +1663,8 @@ const RankcoAI = (() => {
   function beginSession(cfg, state, resume) {
     app.session = { cfg, state };
     app.log = []; app.busy = false; app.loop++;
-    $('#board').innerHTML = boardSVG(app.session.state.players);
+    window.__b2fail = () => { window.BOARD2_OK = false; if (app.session) { $('#board').innerHTML = boardSVG(app.session.state.players, 1); try { renderCoins(); renderAll(); } catch (e) {} } };
+    $('#board').innerHTML = boardSVG(app.session.state.players, prefs.board === 2 && window.BOARD2_OK !== false ? 2 : 1);
     $('#tokens').innerHTML = tokensHTML(app.session.state.players); fitBoard();
     $$('.tok', $('#tokens')).forEach((el) => el.addEventListener('click', onTokenClick));
     $('#log').innerHTML = '';
@@ -2563,9 +2574,10 @@ const RankcoAI = (() => {
   };
   const LANGS = [['en', 'English'], ['sw', 'Kiswahili'], ['lg', 'Luganda'], ['fr', 'Français']];
   const readJSON = (k) => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
-  const prefs = Object.assign({ music: false, sfx: true, theme: 'midnight', hl: true, lang: 'en' }, readJSON(PREF_KEY));
+  const prefs = Object.assign({ music: false, sfx: true, theme: 'midnight', hl: true, lang: 'en', board: 1 }, readJSON(PREF_KEY));
   { const old = readJSON(PREF_KEY); if (old.hl === undefined && (old.hlTok === false && old.hlCoin === false)) prefs.hl = false; delete prefs.hlTok; delete prefs.hlCoin; }
   if (!THEMES[prefs.theme]) prefs.theme = 'midnight';
+  if (prefs.board !== 2) prefs.board = 1;
   const savePrefs = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {} };
 
   function applyPrefs() {
@@ -2634,13 +2646,22 @@ const RankcoAI = (() => {
   const mini = (k, label) => `<button class="mini" data-t="t" data-k="${k}" role="switch" aria-checked="${!!prefs[k]}"><span style="flex:1">${label}</span><span class="sw2${prefs[k] ? ' on' : ''}"><i></i></span></button>`;
 
   const themeBody = () => `<div class="chips">${Object.keys(THEMES).map((k) => `<button class="chip${prefs.theme === k ? ' on' : ''}" data-theme="${k}"><i style="background:${THEMES[k].g}"></i>${THEMES[k].name}</button>`).join('')}</div><p class="note">Changes the background and button colours.</p>`;
+  const boardBody = () => `<div class="chips"><button class="chip${prefs.board !== 2 ? ' on' : ''}" data-board="1">Board 1 <small>classic</small></button><button class="chip${prefs.board === 2 ? ' on' : ''}" data-board="2">Board 2 <small>Pearl of Africa</small></button></div><p class="note">The board used in your next game. Board 1 is the default.</p>`;
   const langBody = () => `<div class="chips">${LANGS.map(([k, n]) => `<button class="chip${prefs.lang === k ? ' on' : ''}" data-lang="${k}">${n}${k === 'en' ? '' : ' <small>soon</small>'}</button>`).join('')}</div>`;
   const hlBody = () => mini('hl', 'Show highlights on the board') + '<p class="note">Glow on tokens and coins you can use, where a token will land, and whose turn it is. Turn off for a clean board.</p>';
 
   function menuClick(e) {
-    const el = e.target.closest('[data-t],[data-theme],[data-lang]');
+    const el = e.target.closest('[data-t],[data-theme],[data-lang],[data-board]');
     if (!el) return;
     if (el.dataset.theme) { setPref('theme', el.dataset.theme); $$('[data-theme]', el.parentNode).forEach((c) => c.classList.toggle('on', c === el)); return; }
+    if (el.dataset.board) {
+      const b = +el.dataset.board === 2 ? 2 : 1;
+      setPref('board', b);
+      $$('[data-board]', el.parentNode).forEach((c) => c.classList.toggle('on', c === el));
+      const pill = el.closest('.srow').querySelector('.pill-w'); if (pill) pill.textContent = 'Board ' + b;
+      if (b === 2) { window.BOARD2_OK = undefined; board2Probe(() => { window.BOARD2_OK = true; }, () => { window.BOARD2_OK = false; setPref('board', 1); if (app.screen === 'settings') renderSettings(); toast('Board 2 image not found – put board2.webp next to index.html'); }); }
+      return;
+    }
     if (el.dataset.lang) { if (el.dataset.lang === 'en') return; toast('That translation is coming soon'); return; }
     const t = el.dataset.t;
     if (t === 'x') { const row = el.closest('.srow'), key = row.dataset.sc + row.dataset.k; openRows[key] = !openRows[key]; row.classList.toggle('open', !!openRows[key]); if (key === 'oslb' && openRows[key]) loadServerLB(); }
@@ -2695,6 +2716,7 @@ const RankcoAI = (() => {
       <h2 class="pill-title">Settings</h2>
       <div class="mcard glass">
         ${xrow('st', 'theme', 'Theme', '', themeBody())}
+        ${xrow('st', 'board', 'Board', `<span class="pill-w">Board ${prefs.board === 2 ? 2 : 1}</span>`, boardBody())}
         ${trow('music', 'Music on/off')}
         ${xrow('st', 'hl', 'Highlights', '', hlBody())}
         ${xrow('st', 'lb', 'Leader board', '', lbHTML())}
